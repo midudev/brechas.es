@@ -1,0 +1,895 @@
+{
+  "fecha_revision": "2026-12-18",
+  "issue": "https://github.com/midudev/brechas.es/issues/26",
+  "comentario": "https://github.com/midudev/brechas.es/issues/26#issuecomment-7840584465",
+  "registro": {
+    "url": "https://brechas.es/datos/registro.json",
+    "incidentes": 407,
+    "entidades": 360,
+    "alcance": "Instantánea pública, no acceso a la D1 de producción ni escritura."
+  },
+  "criterios": "https://github.com/midudev/brechas.es/blob/main/src/pages/criterios.astro",
+  "total_propuestas": 26,
+  "con_revision": 14,
+  "sin_revision": 12,
+  "descartadas": 2,
+  "notas": [
+    "La clave del registro es empresa + fecha de notificación/publicación. Reutilizar UMA y Junta, y agrupar Reus y Eurail. Canvas es una misma causa con otra comunidad afectada; no sumar cifras de proveedor.",
+    "Los identificadores y sectores nuevos son propuestas, no valores canónicos; confirmar con el catálogo de empresas antes de cargar. No se asigna IBEX ni participación pública sin constancia; la ausencia de otras etiquetas de facturación no prueba que una empresa esté por debajo del umbral.",
+    "En casos pendientes, los niveles son provisionales. Medio para alcance desconocido sin indicio suficiente es una decisión conservadora; el texto editorial lo contempla expresamente si se excluyen credenciales y operaciones, y algunos avisos no llegan a excluirlas. En esos casos no asumir esa exclusión; validar esta extensión editorial o aplazar la publicación. Muy alto provisional para Vitaldent y Eurail se apoya en posible salud, no confirma que se extrajera. Alto provisional en Add4u/ATIB por posible suplantación; revisar.",
+    "Fecha de revisión propuesta común 25-12-2026 para organizar comprobación; editar según novedad. No marcar pendiente si solo falta una cifra. Las fuentes permiten diferenciar acceso, publicación, disponibilidad y extracción. No hay cifras españolas para las estadísticas globales.",
+    "El comunicado de L'Oréal se consultó en contenido indexado, no se cargó su original ni la copia archivada; verificar un enlace accesible antes de publicar. Heise no se pudo abrir, se sustituyó por HIBP y comunicado de Lookiero. El original de Parques Reunidos no se pudo abrir y se utilizó prensa que cita comunicación de la compañía.",
+    "Cangas es caso límite: se propone en revisión por afectación al sistema de nóminas; si el criterio requiere prueba de datos indisponibles, dejar en observación. ASAC sí tiene resolución que confirma indisponibilidad de datos.",
+    "Normalización para esta propuesta: resumen breve para las listas y SEO, síntesis editorial conservada aparte, sectores alineados con los 18 existentes en el índice público. Reconfirmada la instantánea pública el 18 de diciembre: 407 incidentes, 360 entidades, ninguna colisión exacta de empresa + fecha entre las propuestas y el registro. Las fichas y los descartes son una propuesta de datos, no migraciones ni cambios en D1."
+  ],
+  "fichas": [
+    {
+      "ficha": {
+        "empresa": "mgs",
+        "nombre": "MGS Seguros",
+        "fecha": "2026-03-09",
+        "riesgo": "Alto",
+        "resumen": "NIF, contacto e IBAN",
+        "titulo": "Acceso y extracción de datos de clientes y accionistas",
+        "datos": "Nombre, apellidos, NIF, datos de contacto e IBAN.",
+        "revisar": null,
+        "hechos": "La aseguradora comunicó el 9 de marzo de 2026 que se había producido un acceso ilegítimo y una extracción de datos. El comunicado no cifra los afectados. Excluye contraseñas de acceso de clientes y datos de salud.",
+        "respuesta": "Bloqueó los accesos, reforzó controles y notificó a AEPD, DGSFP y fuerzas de seguridad. No había detectado un uso indebido.",
+        "consejo": "Desconfía de solicitudes de pago, cambios de cuenta y supuestas llamadas de MGS. Revisa movimientos bancarios y verifica comunicaciones por canales oficiales.",
+        "revision": "2026-12-18",
+        "fuentes": [
+          [
+            "Comunicado de MGS",
+            "https://www.mgs.es/wps/documents/10158/132829742/Comunicado+seguridad.pdf/43d1a503-308d-c0c9-a216-e5b6d4c3c73c"
+          ]
+        ],
+        "ibex35": null,
+        "gran_empresa": 0,
+        "publica": null,
+        "participacion_publica": null
+      },
+      "sector": "Seguros",
+      "nota_editorial": "Confirmada la extracción; no atribuir a los 441.000 clientes el alcance. Fecha del PDF: 9 de marzo.",
+      "decision": "incorporar",
+      "sintesis_editorial": "MGS confirmó la extracción de datos personales, incluidos NIF e IBAN, después de que terceros obtuvieran credenciales de un colaborador."
+    },
+    {
+      "ficha": {
+        "empresa": "lookiero",
+        "nombre": "Lookiero",
+        "fecha": "2024-08-30",
+        "riesgo": "Medio",
+        "resumen": "Contacto y dirección",
+        "titulo": "Exposición de datos de contacto de clientes de Lookiero",
+        "datos": "Correo electrónico, nombre, dirección postal y teléfono (según cada registro; categorías potenciales comunicadas por la empresa).",
+        "revisar": null,
+        "hechos": "HIBP sitúa el incidente en marzo de 2024 y su publicación el 30 de agosto. La empresa informó de acceso no autorizado y de las categorías potencialmente afectadas. No hay cifra española verificable.",
+        "respuesta": "La empresa comunicó la incidencia a la autoridad y reforzó medidas; excluyó datos de pago y credenciales.",
+        "consejo": "Desconfía de mensajes personalizados sobre pedidos, entregas o pagos; no introduzcas credenciales desde enlaces recibidos.",
+        "revision": "2026-12-18",
+        "fuentes": [
+          [
+            "Aviso de seguridad de Lookiero (alemán)",
+            "https://lookiero.de/blog/informationen-zur-sicherheit"
+          ],
+          [
+            "Have I Been Pwned: Lookiero",
+            "https://haveibeenpwned.com/breach/lookiero"
+          ]
+        ],
+        "ibex35": null,
+        "gran_empresa": 0,
+        "publica": null,
+        "participacion_publica": null
+      },
+      "sector": "Comercio",
+      "nota_editorial": "No convertir correos únicos en personas ni atribuirlos a España. No incluir contraseñas por la contradicción entre fuentes; prevalece el comunicado.",
+      "decision": "incorporar",
+      "sintesis_editorial": "HIBP incorporó cerca de cinco millones de direcciones de correo únicas asociadas a un incidente de Lookiero. La empresa delimitó los datos potencialmente afectados y excluyó los financieros y de acceso."
+    },
+    {
+      "ficha": {
+        "empresa": "senado",
+        "nombre": "Senado",
+        "fecha": "2025-05-21",
+        "riesgo": "Medio",
+        "resumen": "Documentación de personal",
+        "titulo": "Acceso interno no autorizado a documentación del Senado",
+        "datos": "Documentos de promoción profesional de personal y registros de actividad; sin detalle individual de campos.",
+        "revisar": null,
+        "hechos": "La incidencia se hizo pública el 21 de mayo de 2025. La investigación posterior situó el acceso indebido desde marzo de 2024 y delimitó su alcance al uso irregular de permisos administrativos, el portafirmas y registros de actividad. Descartó el acceso a ordenadores o correo de parlamentarios.",
+        "respuesta": "La Mesa adoptó medidas disciplinarias, trasladó los hechos a Fiscalía y AEPD y restringió accesos.",
+        "consejo": "El personal afectado puede solicitar información al delegado de protección de datos y vigilar contactos que utilicen información laboral.",
+        "revision": "2026-12-18",
+        "fuentes": [
+          [
+            "Información inicial de El País",
+            "https://elpais.com/espana/2025-05-21/la-mesa-del-senado-se-reune-de-urgencia-tras-detectar-accesos-no-autorizados-a-ordenadores-de-senadores.html"
+          ],
+          [
+            "Conclusiones de la investigación del Senado (Servimedia)",
+            "https://www.servimedia.es/noticias/senado-concluye-informaticos-despedidos-no-accedieron-ordenadores-parlamentarios-ni-cometieron-espionaje/1411886171"
+          ],
+          [
+            "RTVE: investigación sobre los accesos",
+            "https://www.rtve.es/noticias/20250523/tecnicos-juridicos-senado-filtracion-datos-espionaje-senadores/16593931.shtml"
+          ]
+        ],
+        "ibex35": null,
+        "gran_empresa": 0,
+        "publica": "organismo",
+        "participacion_publica": null
+      },
+      "sector": "Administración",
+      "nota_editorial": "No reproducir la hipótesis inicial de espionaje ni dar por confirmada extracción masiva. Riesgo orientativo por información laboral, no por contraseñas.",
+      "decision": "incorporar",
+      "sintesis_editorial": "La investigación confirmó accesos indebidos al sistema de firma y a documentación de promoción de personal, pero no espionaje a senadores ni acceso a sus equipos."
+    },
+    {
+      "ficha": {
+        "empresa": "parquesreunidos",
+        "nombre": "Parques Reunidos",
+        "fecha": "2023-03-06",
+        "riesgo": "Medio",
+        "resumen": "Datos sin confirmar",
+        "titulo": "Ciberataque a Parques Reunidos con alcance sin aclarar",
+        "datos": "Sin categorías personales confirmadas; el atacante atribuyó al incidente datos de empleados y documentos identificativos, sin verificación independiente.",
+        "revisar": "2026-12-25",
+        "hechos": "El ataque se hizo público el 6 de marzo de 2023. Las afirmaciones del grupo atacante no bastan para acreditar la extracción ni su volumen. El aviso original no está accesible en la revisión.",
+        "respuesta": "La compañía aisló sistemas, reforzó medidas y comunicó los hechos a las autoridades competentes.",
+        "consejo": "Precaución ante comunicaciones sobre entradas o empleo que pidan datos o pagos. Si la empresa te notifica una exposición, sigue las medidas específicas.",
+        "revision": "2026-12-18",
+        "fuentes": [
+          [
+            "The Record: confirmación del ataque y respuesta",
+            "https://therecord.media/spanish-amusement-park-giant-hit-with-cyberattack"
+          ]
+        ],
+        "ibex35": null,
+        "gran_empresa": 0,
+        "publica": null,
+        "participacion_publica": null
+      },
+      "sector": "Ocio",
+      "nota_editorial": "Riesgo provisional Medio por falta de detalle, no afirmación de ausencia de credenciales. No asignar magnitud basada en atacante. Sin etiqueta de facturación: 858 M€ de ingresos de grupo en 2024 (Economía 3, 22-06-2026), no se ha verificado cifra >1.000 M€ más reciente.",
+      "decision": "incorporar",
+      "sintesis_editorial": "La compañía confirmó una intrusión en sus sistemas. No se ha podido confirmar qué datos personales fueron afectados."
+    },
+    {
+      "ficha": {
+        "empresa": "beniparrell",
+        "nombre": "Ayuntamiento de Beniparrell",
+        "fecha": "2025-04-29",
+        "riesgo": "Muy alto",
+        "resumen": "DNI, contacto y salud",
+        "titulo": "Ransomware que afecta a datos personales y de salud en Beniparrell",
+        "datos": "Nombre, DNI, dirección, teléfono, correo, edad, fecha de nacimiento, estado civil y datos de salud; no confirma que todos se extrajeran.",
+        "revisar": null,
+        "hechos": "Se detectó el 7 de abril de 2025 y se publicó el aviso el 29 de abril. El Consistorio comunicó afectación de archivos y excluyó el padrón municipal y la sede electrónica del alcance descrito.",
+        "respuesta": "Notificó a la AEPD y Guardia Civil y trabajó en recuperación e investigación.",
+        "consejo": "Precaución especial ante fraudes que aludan a trámites municipales o información sanitaria. Confirma la identidad del interlocutor y consulta al DPD si recibiste un aviso.",
+        "revision": "2026-12-18",
+        "fuentes": [
+          [
+            "Comunicado del Ayuntamiento de Beniparrell",
+            "https://www.beniparrell.es/es/noticia-pagina/comunicado-importante-incidente-seguridad"
+          ]
+        ],
+        "ibex35": null,
+        "gran_empresa": 0,
+        "publica": "organismo",
+        "participacion_publica": null
+      },
+      "sector": "Administración",
+      "nota_editorial": "La disponibilidad y afectación de archivos no demuestra exfiltración. Salud figura expresamente en fuente primaria.",
+      "decision": "incorporar",
+      "sintesis_editorial": "El Ayuntamiento informó de un incidente de ransomware que afectó archivos con datos personales, incluidos datos de salud. No confirmó extracción de esos datos."
+    },
+    {
+      "ficha": {
+        "empresa": "reusmobilitattransport",
+        "nombre": "Reus Mobilitat i Serveis y Reus Transport",
+        "fecha": "2023-12-14",
+        "riesgo": "Alto",
+        "resumen": "DNI, matrícula y cuenta",
+        "titulo": "Ciberataque compartido a las empresas municipales de movilidad de Reus",
+        "datos": "Potenciales: nombre, DNI, teléfono, correo, matrículas y datos bancarios. Tarjetas de crédito excluidas provisionalmente.",
+        "revisar": "2026-12-25",
+        "hechos": "El ataque ocurrió el 9 de diciembre de 2023 y se comunicó el día 14. Afectó a ambas empresas y a servicios como APARCAR; la lista de datos se refiere a lo potencialmente accesible.",
+        "respuesta": "Se activaron medidas con la Agència de Ciberseguretat y Mossos, se notificó a la autoridad catalana y se recuperaron servicios.",
+        "consejo": "Revisa movimientos bancarios y verifica por canales oficiales cualquier solicitud relativa a aparcamiento, transporte o pagos.",
+        "revision": "2026-12-18",
+        "fuentes": [
+          [
+            "Comunicado conjunto municipal difundido por Reus Transport",
+            "https://www.reustransport.cat/lajuntament-de-reus-informa-que-reus-mobilitat-i-serveis-i-reus-transport-han-estat-victimes-dun-ciberatac-ja-en-fase-de-control/"
+          ]
+        ],
+        "ibex35": null,
+        "gran_empresa": 0,
+        "publica": "empresa",
+        "participacion_publica": null
+      },
+      "sector": "Transporte",
+      "nota_editorial": "Un incidente para ambas empresas, no dos. Distinto del Ayuntamiento de Reus (reus, 2022-05-03, servicios sociales). ID conjunto propuesto para no confundir sus titulares con el organismo municipal.",
+      "decision": "incorporar",
+      "sintesis_editorial": "El Ayuntamiento confirmó un ataque a ambas empresas municipales y comunicó una posible sustracción de datos personales, sin confirmación de extracción."
+    },
+    {
+      "ficha": {
+        "empresa": "marlex",
+        "nombre": "Marlex",
+        "fecha": "2025-11-28",
+        "riesgo": "Medio",
+        "resumen": "Datos sin confirmar",
+        "titulo": "Ransomware en Marlex con alcance personal sin aclarar",
+        "datos": "Sin tipos ni volumen de datos personales confirmados.",
+        "revisar": "2026-12-25",
+        "hechos": "El ataque se detectó el 26 de octubre de 2025 y la información se publicó el 28 de noviembre. No se acredita que los datos de candidatos o currículos fueran extraídos.",
+        "respuesta": "La compañía notificó a AEPD y autoridades, informó a clientes afectados y manifestó no haber detectado usos indebidos.",
+        "consejo": "Desconfía de ofertas de trabajo o solicitudes de información personal que aparenten proceder de Marlex; comprueba el contacto por sus canales oficiales.",
+        "revision": "2026-12-18",
+        "fuentes": [
+          [
+            "Escudo Digital: confirmación de Marlex",
+            "https://www.escudodigital.com/ciberseguridad/marlex-rrhh-ataque-ransomware.html"
+          ]
+        ],
+        "ibex35": null,
+        "gran_empresa": 0,
+        "publica": null,
+        "participacion_publica": null
+      },
+      "sector": "Servicios",
+      "nota_editorial": "Riesgo Medio provisional por desconocimiento, no porque se hayan descartado credenciales.",
+      "decision": "incorporar",
+      "sintesis_editorial": "Marlex confirmó el ataque y comunicó la incidencia a clientes y autoridades; no publicó datos personales concretos afectados."
+    },
+    {
+      "ficha": {
+        "empresa": "uma",
+        "nombre": "Universidad de Málaga",
+        "fecha": "2026-07-22",
+        "riesgo": "Muy alto",
+        "resumen": "DNI, correo y discapacidad",
+        "titulo": "Divulgación de datos de 934 personas con discapacidad en la UMA",
+        "datos": "Nombre, DNI o pasaporte, correo electrónico y pertenencia a un colectivo de personas con discapacidad.",
+        "revisar": null,
+        "hechos": "La resolución RPS-2026/052 del Consejo de Transparencia y Protección de Datos de Andalucía documenta el envío de la hoja de cálculo a destinatarios no autorizados. No implica difusión pública general.",
+        "respuesta": "El Consejo declaró una infracción y exigió medidas de seguridad y procedimientos para evitar nuevos envíos indebidos. No se documenta una multa.",
+        "consejo": "Si recibiste el fichero por error no lo reenvíes. Las personas afectadas pueden consultar al DPD de la universidad y denunciar intentos de fraude.",
+        "revision": "2026-12-18",
+        "fuentes": [
+          [
+            "Resolución RPS-2026/052",
+            "https://www.ctpdandalucia.es/area-de-proteccion-de-datos/resoluciones-mas-destacadas-consejo-materia-proteccion-datos/rps-2026052"
+          ]
+        ],
+        "ibex35": null,
+        "gran_empresa": 0,
+        "publica": "organismo",
+        "participacion_publica": null
+      },
+      "sector": "Educación",
+      "nota_editorial": "Reutilizar ID uma. Distinto del caso de 361 estudiantes de 2022. La discapacidad es dato de salud aunque no se indiquen diagnósticos.",
+      "decision": "incorporar",
+      "sintesis_editorial": "El regulador andaluz documentó el envío por correo de una hoja de cálculo con datos identificativos de 934 personas cuya discapacidad podía inferirse."
+    },
+    {
+      "ficha": {
+        "empresa": "universidadcadiz",
+        "nombre": "Universidad de Cádiz",
+        "fecha": "2026-01-13",
+        "riesgo": "Alto",
+        "resumen": "Nombre, DNI y correo",
+        "titulo": "Publicación indexada de un censo electoral de la Universidad de Cádiz",
+        "datos": "Nombre, DNI completo y correo electrónico.",
+        "revisar": null,
+        "hechos": "La resolución RPAA-2026/001 documentó la publicación de un censo electoral fuera del acceso restringido y la falta de minimización de datos.",
+        "respuesta": "Se retiró la publicación abierta y se estableció acceso autenticado. El Consejo exigió limitar la consulta a la información propia o a identificadores parciales.",
+        "consejo": "Vigila contactos que utilicen tu DNI o información universitaria y confirma solicitudes por canales oficiales.",
+        "revision": "2026-12-18",
+        "fuentes": [
+          [
+            "Resolución RPAA-2026/001",
+            "https://www.ctpdandalucia.es/area-de-proteccion-de-datos/resoluciones-mas-destacadas-consejo-materia-proteccion-datos/rpaa-2026001"
+          ]
+        ],
+        "ibex35": null,
+        "gran_empresa": 0,
+        "publica": "organismo",
+        "participacion_publica": null
+      },
+      "sector": "Educación",
+      "nota_editorial": "Entidad distinta de Ayuntamiento y Diputación de Cádiz. No inferir número ni descargas.",
+      "decision": "incorporar",
+      "sintesis_editorial": "El regulador andaluz documentó que un censo electoral incluía datos identificativos completos y podía encontrarse mediante buscadores."
+    },
+    {
+      "ficha": {
+        "empresa": "diputacioncadiz",
+        "nombre": "Diputación de Cádiz",
+        "fecha": "2026-11-23",
+        "riesgo": "Muy alto",
+        "resumen": "DNI, patología y adaptación",
+        "titulo": "Publicación de DNI y datos de salud de aspirantes en Cádiz",
+        "datos": "DNI completo inicialmente, patología y adaptación de tiempo para un examen.",
+        "revisar": null,
+        "hechos": "La resolución RPS-2026/076 documentó que el listado divulgaba información sanitaria. El DNI fue ocultado posteriormente, pero la adaptación seguía revelando información sensible.",
+        "respuesta": "El Consejo declaró infracción y requirió medidas correctivas; sin multa documentada.",
+        "consejo": "Las personas afectadas pueden solicitar que se retire la información y contactar con el DPD de la Diputación.",
+        "revision": "2026-12-18",
+        "fuentes": [
+          [
+            "Resolución RPS-2026/076",
+            "https://www.ctpdandalucia.es/area-de-proteccion-de-datos/resoluciones-mas-destacadas-consejo-materia-proteccion-datos/rps-2026076"
+          ]
+        ],
+        "ibex35": null,
+        "gran_empresa": 0,
+        "publica": "organismo",
+        "participacion_publica": null
+      },
+      "sector": "Administración",
+      "nota_editorial": "No confundir con Ayuntamiento ni Universidad. No extrapolar a todos los aspirantes.",
+      "decision": "incorporar",
+      "sintesis_editorial": "La Diputación publicó información de adaptación de un examen junto con datos de identificación y una patología, según resolución del regulador."
+    },
+    {
+      "ficha": {
+        "empresa": "juntaandalucia",
+        "nombre": "Junta de Andalucía",
+        "fecha": "2026-11-23",
+        "riesgo": "Muy alto",
+        "resumen": "Calificaciones y discapacidad",
+        "titulo": "Publicación de calificaciones que revelaban discapacidad",
+        "datos": "Datos identificativos, calificaciones y pertenencia al turno de discapacidad.",
+        "revisar": null,
+        "hechos": "La resolución RPS-2026/075 documentó la exposición de calificaciones asociadas al turno de discapacidad y la persistencia del listado tras el procedimiento descrito.",
+        "respuesta": "El Consejo declaró infracción y requirió medidas correctivas; sin multa documentada.",
+        "consejo": "Los afectados pueden solicitar la retirada o limitación del acceso a sus datos, contactar con el DPD y denunciar usos indebidos.",
+        "revision": "2026-12-18",
+        "fuentes": [
+          [
+            "Resolución RPS-2026/075",
+            "https://www.ctpdandalucia.es/area-de-proteccion-de-datos/resoluciones-mas-destacadas-consejo-materia-proteccion-datos/rps-2026075"
+          ]
+        ],
+        "ibex35": null,
+        "gran_empresa": 0,
+        "publica": "organismo",
+        "participacion_publica": null
+      },
+      "sector": "Administración",
+      "nota_editorial": "Reutilizar juntaandalucia; distinto de PAC, Séneca, Justicia y los dos expedientes de 2024.",
+      "decision": "incorporar",
+      "sintesis_editorial": "El regulador documentó listados identificables de calificaciones que permitían revelar la discapacidad de aspirantes."
+    },
+    {
+      "ficha": {
+        "empresa": "universidadeuropea",
+        "nombre": "Universidad Europea",
+        "fecha": "2026-05-06",
+        "riesgo": "Medio",
+        "resumen": "Contacto, alumno y mensajes",
+        "titulo": "Incidente de Canvas que afecta a usuarios de Universidad Europea",
+        "datos": "Potenciales: nombre, correo institucional, identificador de estudiante y mensajes en la plataforma. Sin contraseñas ni datos sensibles según el aviso.",
+        "revisar": null,
+        "hechos": "El aviso del 6 de mayo de 2026 describe la incidencia de Instructure/Canvas, compartida con otras universidades. No acredita la extracción de cada categoría en todos los usuarios de la institución.",
+        "respuesta": "La universidad informó a usuarios, comunicó la incidencia a AEPD y monitorizó la situación.",
+        "consejo": "Desconfía de mensajes sobre Canvas o trámites académicos y verifica enlaces por los canales universitarios.",
+        "revision": "2026-12-18",
+        "fuentes": [
+          [
+            "Comunicado de Universidad Europea",
+            "https://universidadeuropea.com/noticias/la-plataforma-canvas-registra-un-incidente-de-ciberseguridad-/"
+          ]
+        ],
+        "ibex35": null,
+        "gran_empresa": 0,
+        "publica": null,
+        "participacion_publica": null
+      },
+      "sector": "Educación",
+      "nota_editorial": "Mismo incidente de proveedor que UOC (2026-05-06), diferente comunidad afectada. No sumar cifras globales de Canvas ni registrar Instructure como otra brecha española sin justificación.",
+      "decision": "incorporar",
+      "sintesis_editorial": "Universidad Europea confirmó su afectación por un incidente de su proveedor de plataforma educativa Canvas. Comunicó tipos de datos potencialmente expuestos y descartó credenciales y datos sensibles."
+    },
+    {
+      "ficha": {
+        "empresa": "eurail",
+        "nombre": "Eurail (Interrail y DiscoverEU)",
+        "fecha": "2026-01-13",
+        "riesgo": "Muy alto",
+        "resumen": "Identidad y posible salud",
+        "titulo": "Extracción de datos de viajeros de Eurail y posible afectación de DiscoverEU",
+        "datos": "Confirmados en parte de clientes: identificación, nombre, fecha de nacimiento, género, pasaporte/documento, contacto y residencia. Potenciales en DiscoverEU: copias de documentos, IBAN y datos de salud, según trámites.",
+        "revisar": "2026-12-25",
+        "hechos": "La intrusión data de diciembre de 2025. La Comisión actualizó el aviso el 13 de enero de 2026; una comunicación posterior de Eurail confirmó que ciertos registros se extrajeron. La cifra global comunicada posteriormente ronda 309.000 afectados sin desglose español ni específico de DiscoverEU.",
+        "respuesta": "Eurail investigó y notificó a las autoridades y a personas afectadas. La Comisión informó a participantes de DiscoverEU.",
+        "consejo": "Vigila intentos de suplantación con datos de viajes o documentación, movimientos bancarios y solicitudes de nuevas copias de documentos.",
+        "revision": "2026-12-18",
+        "fuentes": [
+          [
+            "Comisión Europea: aviso actualizado de DiscoverEU",
+            "https://youth.europa.eu/news/updated-data-security-incident-affecting-discovereu-travellers_es"
+          ],
+          [
+            "Notificación de Eurail ante California",
+            "https://oag.ca.gov/system/files/Eurail_%20CA%20App%20%26%20Sample_0.pdf"
+          ],
+          [
+            "Resumen de alcance global a partir de notificaciones",
+            "https://www.securityweek.com/300000-people-impacted-by-eurail-data-breach/"
+          ]
+        ],
+        "ibex35": null,
+        "gran_empresa": 0,
+        "publica": null,
+        "participacion_publica": null
+      },
+      "sector": "Turismo",
+      "nota_editorial": "Un caso, no dos fichas por marca/programa. Riesgo Muy alto provisional exclusivamente por posible salud en DiscoverEU; el alcance confirmado de identidad es Alto. Verificar si se resuelve ese subconjunto.",
+      "decision": "incorporar",
+      "sintesis_editorial": "Eurail confirmó la extracción de datos de viajeros; la Comisión Europea informó de categorías adicionales potencialmente afectadas en DiscoverEU, incluido el posible acceso a datos de salud."
+    },
+    {
+      "ficha": {
+        "empresa": "atib",
+        "nombre": "Agència Tributària de les Illes Balears (ATIB)",
+        "fecha": "2026-12-16",
+        "riesgo": "Alto",
+        "resumen": "Claves de la entidad y registros",
+        "titulo": "Acceso indebido a bases de datos de la agencia tributaria balear",
+        "datos": "Registros consultados sin detalle de datos personales. Credenciales y sello de la ATIB sustraídos, no contraseñas de contribuyentes confirmadas.",
+        "revisar": "2026-12-25",
+        "hechos": "El ataque se produjo entre el 9 y el 10 de diciembre de 2026 y se publicó el 16. La entidad indicó que el acceso a registros fue limitado y no había detectado uso fraudulento.",
+        "respuesta": "Se revocó el sello y se comunicaron los hechos a AEPD, CCN y fuerzas de seguridad; se previó avisar a afectados.",
+        "consejo": "Verifica cualquier notificación tributaria con ATIB mediante sus canales oficiales y evita pagos o enlaces recibidos de forma inesperada.",
+        "revision": "2026-12-18",
+        "fuentes": [
+          [
+            "Menorca: comunicación del incidente de la ATIB",
+            "https://www.menorca.info/balears/noticias/2026/12/16/2770899/ciberataque-sustrae-claves-acceso-bases-datos-agencia-tributaria-balear.html"
+          ]
+        ],
+        "ibex35": null,
+        "gran_empresa": 0,
+        "publica": "organismo",
+        "participacion_publica": null
+      },
+      "sector": "Administración",
+      "nota_editorial": "Alto provisional por el posible fraude mediante credenciales y sello institucional. No confundir con AEAT nacional (2026-12-17).",
+      "decision": "incorporar",
+      "sintesis_editorial": "La ATIB comunicó robo de claves de acceso a bases de datos y de un sello electrónico, con acceso no autorizado a un conjunto limitado de registros; no detalló sus campos."
+    },
+    {
+      "ficha": {
+        "empresa": "vitaldent",
+        "nombre": "Vitaldent",
+        "fecha": "2024-07-20",
+        "riesgo": "Muy alto",
+        "resumen": "Posibles datos de pacientes",
+        "titulo": "Ransomware en una clínica Vitaldent con alcance sin determinar",
+        "datos": "Sin categorías personales verificadas. Archivos que el atacante presentó como sanitarios o de facturación son indicios no confirmados.",
+        "revisar": "2026-12-25",
+        "hechos": "La compañía confirmó el ataque en julio de 2024 y aclaró que afectaba a una clínica. Los nombres de ficheros difundidos por el atacante no acreditan el contenido ni su autenticidad.",
+        "respuesta": "La empresa denunció los hechos a autoridades y manifestó que el servicio de la clínica funcionaba con normalidad.",
+        "consejo": "Si eres paciente de la clínica y recibes una notificación, sigue sus indicaciones. No compartas datos sanitarios con interlocutores no verificados.",
+        "revision": "2026-12-18",
+        "fuentes": [
+          [
+            "Escudo Digital: confirmación y alcance de una clínica",
+            "https://www.escudodigital.com/ciberseguridad/vitaldent-ataque-ransomware.html"
+          ]
+        ],
+        "ibex35": null,
+        "gran_empresa": 0,
+        "publica": null,
+        "participacion_publica": null
+      },
+      "sector": "Salud",
+      "nota_editorial": "Muy alto provisional por el posible daño si se verifican datos de salud, no por una extracción demostrada. No atribuir el incidente al conjunto de clínicas.",
+      "decision": "incorporar",
+      "sintesis_editorial": "Vitaldent confirmó un ataque a una sola clínica. No está acreditada la extracción de historiales de pacientes ni la afectación de toda la red."
+    },
+    {
+      "ficha": {
+        "empresa": "add4u",
+        "nombre": "Add4u",
+        "fecha": "2026-07-15",
+        "riesgo": "Alto",
+        "resumen": "Datos sin confirmar",
+        "titulo": "Incidente en un servidor de desarrollo de Add4u",
+        "datos": "Sin categorías nuevas de datos personales confirmadas. Muestras y volumen reclamados por el atacante no equivalen a datos de producción extraídos.",
+        "revisar": "2026-12-25",
+        "hechos": "El incidente ocurrió el 3 de julio de 2026. La noticia inicial se publicó el 13 y se actualizó con la confirmación el 15. La empresa comunicó que el ransomware no prosperó y delimitó el incidente a desarrollo.",
+        "respuesta": "La compañía trabajó con Policía, INCIBE y autoridades de protección de datos; revisó los accesos y la exposición.",
+        "consejo": "Quienes utilicen servicios municipales deben comprobar comunicaciones, evitar enlaces falsos y seguir las instrucciones de su ayuntamiento si comunica una afectación concreta.",
+        "revision": "2026-12-18",
+        "fuentes": [
+          [
+            "Escudo Digital: noticia y confirmación de Add4u",
+            "https://www.escudodigital.com/ciberseguridad/ciberataque-software-ayuntamientos.html"
+          ]
+        ],
+        "ibex35": null,
+        "gran_empresa": 0,
+        "publica": null,
+        "participacion_publica": null
+      },
+      "sector": "Tecnología",
+      "nota_editorial": "Alto provisional por posible reutilización de datos o accesos; no afirma robo actual de DNI, credenciales ni datos de 30 municipios. No crear fichas municipales en bloque.",
+      "decision": "incorporar",
+      "sintesis_editorial": "Add4u confirmó un incidente en desarrollo. Negó que alcanzara producción y señaló que buena parte de la muestra difundida era antigua; no confirmó las cifras atribuidas por el atacante."
+    },
+    {
+      "ficha": {
+        "empresa": "argandadelrey",
+        "nombre": "Ayuntamiento de Arganda del Rey",
+        "fecha": "2023-08-09",
+        "riesgo": "Alto",
+        "resumen": "Posibles datos financieros",
+        "titulo": "Ransomware en Arganda del Rey con posible exposición de información personal",
+        "datos": "Potenciales: datos financieros y categorías especiales sin detalle. No se confirma su exfiltración.",
+        "revisar": "2026-12-25",
+        "hechos": "El ataque se produjo el 27 de junio de 2023. Un informe técnico municipal de julio, difundido en agosto, amplió la evaluación inicial y describió información potencialmente afectada.",
+        "respuesta": "El Ayuntamiento denunció el ataque, activó la recuperación y evaluó la protección de los datos.",
+        "consejo": "Comprueba comunicaciones sobre tributos o trámites municipales; si detectas cargos o solicitudes inusuales verifica su origen.",
+        "revision": "2026-12-18",
+        "fuentes": [
+          [
+            "Diario de Arganda: información sobre el informe técnico",
+            "https://www.diariodearganda.es/arganda-ciberseguridad-datos-protegidos/"
+          ],
+          [
+            "Archivo municipal: documentación de la sesión",
+            "https://digiarchivo.ayto-arganda.es/portalArchivo/registro?adj=S3-R00067541%2FDA0082308.pdf&id=00067541"
+          ]
+        ],
+        "ibex35": null,
+        "gran_empresa": 0,
+        "publica": "organismo",
+        "participacion_publica": null
+      },
+      "sector": "Administración",
+      "nota_editorial": "Alto provisional por datos financieros. No etiquetar salud como confirmada ni tratar categorías especiales genéricas como un diagnóstico.",
+      "decision": "incorporar",
+      "sintesis_editorial": "Una evaluación municipal posterior al ataque reconoció la posible afectación de datos financieros y categorías especiales. No acreditó extracción."
+    },
+    {
+      "ficha": {
+        "empresa": "nijar",
+        "nombre": "Ayuntamiento de Níjar",
+        "fecha": "2025-05-28",
+        "riesgo": "Medio",
+        "resumen": "Datos sin confirmar",
+        "titulo": "Ataque a los sistemas del Ayuntamiento de Níjar",
+        "datos": "Sin datos personales confirmados ni tipos determinados.",
+        "revisar": "2026-12-25",
+        "hechos": "El ataque ocurrió el fin de semana del 24-25 de mayo de 2025 y fue comunicado el 28. Se notificó la posible afectación de archivos y sistemas; el Ayuntamiento describió daños reducidos.",
+        "respuesta": "El Ayuntamiento activó su equipo informático y Guardia Civil investigó el incidente.",
+        "consejo": "Verifica solicitudes de datos o pagos municipales en canales oficiales. No se ha comunicado una exposición específica que aconseje medidas individualizadas.",
+        "revision": "2026-12-18",
+        "fuentes": [
+          [
+            "Comunicado municipal reproducido por Teleprensa",
+            "https://www.teleprensa.com/almeria/provincia/ayuntamiento-nijar/202505281722422127835.html"
+          ],
+          [
+            "Europa Press: investigación de Guardia Civil",
+            "https://www.europapress.es/andalucia/almeria-00350/noticia-investigan-ciberataque-ayuntamiento-nijar-almeria-secuestro-datos-claves-archivos-20250528113812.html"
+          ]
+        ],
+        "ibex35": null,
+        "gran_empresa": 0,
+        "publica": "organismo",
+        "participacion_publica": null
+      },
+      "sector": "Administración",
+      "nota_editorial": "Medio provisional por ataque confirmado y alcance personal no aclarado; las claves descritas no se identifican como credenciales ciudadanas.",
+      "decision": "incorporar",
+      "sintesis_editorial": "El Ayuntamiento confirmó un ataque que contuvo rápidamente. La investigación policial apuntó al bloqueo de archivos y claves, sin demostrar acceso o extracción de datos de vecinos."
+    },
+    {
+      "ficha": {
+        "empresa": "catastronavarra",
+        "nombre": "Catastro de Navarra",
+        "fecha": "2024-04-09",
+        "riesgo": "Medio",
+        "resumen": "Información catastral sin detallar",
+        "titulo": "Acceso indebido a datos informáticos del Catastro de Navarra",
+        "datos": "Información catastral potencialmente afectada; datos personales concretos no publicados.",
+        "revisar": "2026-12-25",
+        "hechos": "El 9 de abril de 2024 el Gobierno foral comunicó el acceso no autorizado a información informática del Catastro, sin detalle de personas, identificadores o exportaciones.",
+        "respuesta": "Comunicó el incidente a AEPD, CCN y Policía y adoptó medidas de protección.",
+        "consejo": "Desconfía de avisos sobre inmuebles, impuestos o cambios catastrales que soliciten información personal o pagos.",
+        "revision": "2026-12-18",
+        "fuentes": [
+          [
+            "Europa Press: comunicación del Gobierno de Navarra",
+            "https://www.europapress.es/navarra/noticia-detectado-acceso-indebido-datos-informaticos-catastro-navarra-20240409173633.html"
+          ],
+          [
+            "Diario de Navarra: acceso al catastro",
+            "https://www.diariodenavarra.es/noticias/navarra/2024/04/09/detectado-acceso-indebido-datos-informaticos-el-catastro-navarra-604703-300.html"
+          ]
+        ],
+        "ibex35": null,
+        "gran_empresa": 0,
+        "publica": "organismo",
+        "participacion_publica": null
+      },
+      "sector": "Administración",
+      "nota_editorial": "Medio provisional. No inferir DNI, titularidad concreta o datos bancarios solo porque el catastro alberga información de inmuebles.",
+      "decision": "incorporar",
+      "sintesis_editorial": "El Gobierno de Navarra comunicó un acceso indebido a la información del catastro. No reveló campos concretos ni confirmó extracción de datos personales."
+    },
+    {
+      "ficha": {
+        "empresa": "santantoni",
+        "nombre": "Ayuntamiento de Sant Antoni de Portmany",
+        "fecha": "2024-02-01",
+        "riesgo": "Medio",
+        "resumen": "Datos sin confirmar",
+        "titulo": "Ransomware en el Ayuntamiento de Sant Antoni",
+        "datos": "Sin categorías personales confirmadas. Afectación de disponibilidad de servicios; exfiltración no acreditada.",
+        "revisar": "2026-12-25",
+        "hechos": "El ataque se detectó el 31 de enero de 2024 y se informó el 1 de febrero. El Ayuntamiento recuperó servicios sociales y otros sistemas posteriormente.",
+        "respuesta": "Se aisló la red, se notificó a las autoridades y se restauraron sistemas y servicios.",
+        "consejo": "Comprueba por canales oficiales las comunicaciones sobre tus trámites. No presupongas que se han extraído expedientes sanitarios o sociales.",
+        "revision": "2026-12-18",
+        "fuentes": [
+          [
+            "Europa Press: comunicación del ataque",
+            "https://www.europapress.es/illes-balears/noticia-ayuntamiento-sant-antoni-sufre-ciberataque-sistemas-informaticos-20240201134638.html"
+          ],
+          [
+            "Periódico de Ibiza: recuperación de servicios sociales",
+            "https://www.periodicodeibiza.es/pitiusas/ibiza/2024/02/06/2100827/sant-antoni-restablece-funcionamiento-servicios-sociales-tras-ciberataque.html"
+          ]
+        ],
+        "ibex35": null,
+        "gran_empresa": 0,
+        "publica": "organismo",
+        "participacion_publica": null
+      },
+      "sector": "Administración",
+      "nota_editorial": "Medio provisional. La afectación del servicio no acredita exposición de datos sensibles.",
+      "decision": "incorporar",
+      "sintesis_editorial": "Un ataque cifró sistemas municipales e interrumpió servicios. Se notificó a la autoridad de protección de datos, pero no se publicaron categorías de información personal extraída."
+    },
+    {
+      "ficha": {
+        "empresa": "cubelles",
+        "nombre": "Ajuntament de Cubelles",
+        "fecha": "2023-04-26",
+        "riesgo": "Medio",
+        "resumen": "Bases de datos cifradas",
+        "titulo": "Ransomware con cifrado de bases de datos en Cubelles",
+        "datos": "Bases de datos cifradas y potencial sustracción de información personal sin categorías concretas publicadas.",
+        "revisar": "2026-12-25",
+        "hechos": "El ataque del 21 de abril de 2023 afectó al funcionamiento municipal; el 26 de abril se publicó un aviso sobre recuperación. Un expediente de APDCAT posterior confirmó carencias en medidas de seguridad.",
+        "respuesta": "Se denunció a Mossos y se comunicó a la APDCAT. La resolución PS 15/2025 declaró infracción de seguridad; no consta multa.",
+        "consejo": "Verifica comunicaciones de la entidad y consulta al DPD si recibes un aviso individual.",
+        "revision": "2026-12-18",
+        "fuentes": [
+          [
+            "Comunicado municipal de Cubelles",
+            "https://www.cubelles.cat/informacio-i-actualitat/noticies/latencio-ciutadana-de-lajuntament-es-troba-en-funcionament-tot-i-que-es-tardara-almenys-15-dies-en-recuperar-la-normalitat-despres-del-ciberatac.html"
+          ],
+          [
+            "APDCAT: resolución PS 15/2025",
+            "https://seu.apdcat.cat/ca/documentPublic/download/7486"
+          ]
+        ],
+        "ibex35": null,
+        "gran_empresa": 0,
+        "publica": "organismo",
+        "participacion_publica": null
+      },
+      "sector": "Administración",
+      "nota_editorial": "Medio provisional; la cifra de unos 200 equipos no es una cifra de afectados.",
+      "decision": "incorporar",
+      "sintesis_editorial": "El Ayuntamiento comunicó un ransomware que afectó máquinas y sistemas. La autoridad catalana confirmó el cifrado de bases de datos; no está documentada la extracción de datos personales."
+    },
+    {
+      "ficha": {
+        "empresa": "asac",
+        "nombre": "ASAC Comunicaciones",
+        "fecha": "2021-05-10",
+        "riesgo": "Medio",
+        "resumen": "Datos personales indisponibles",
+        "titulo": "Ransomware que provocó indisponibilidad de datos alojados por ASAC",
+        "datos": "Datos personales indisponibles por cifrado; el expediente describe tipos de datos tratados por el proveedor, pero no delimita públicamente los campos efectivamente afectados.",
+        "revisar": null,
+        "hechos": "El incidente se notificó a la AEPD el 10 de mayo de 2021. Afectó a clientes de servicios de alojamiento, entre ellos organismos públicos. El expediente E/06111/2021 confirma la brecha de disponibilidad; no acredita exfiltración.",
+        "respuesta": "ASAC informó a clientes e inició recuperación; la AEPD archivó el procedimiento sin declarar infracción.",
+        "consejo": "Ante un aviso de una entidad cliente, sigue sus indicaciones. No hay base para asumir que claves o documentos personales hayan sido robados.",
+        "revision": "2026-12-18",
+        "fuentes": [
+          [
+            "AEPD: resolución E/06111/2021",
+            "https://www.aepd.es/documento/e-06111-2021.pdf"
+          ],
+          [
+            "Comunicado de ASAC reproducido por Revista Cloud",
+            "https://revistacloud.com/comunicado-ransomware-asac-comunicaciones"
+          ]
+        ],
+        "ibex35": null,
+        "gran_empresa": 0,
+        "publica": null,
+        "participacion_publica": null
+      },
+      "sector": "Tecnología",
+      "nota_editorial": "Brecha de disponibilidad confirmada y expediente cerrado: no convertir falta de categorías públicas censuradas en investigación aún abierta. Medio orientativo. No generar todos los clientes como fichas separadas.",
+      "decision": "incorporar",
+      "sintesis_editorial": "La AEPD documentó una brecha de disponibilidad de datos personales por cifrado de sistemas de ASAC. No confirmó que los atacantes los extrajeran."
+    },
+    {
+      "ficha": {
+        "empresa": "cangas",
+        "nombre": "Ayuntamiento de Cangas",
+        "fecha": "2023-06-01",
+        "riesgo": "Medio",
+        "resumen": "Sistemas de nóminas afectados",
+        "titulo": "Ransomware en Cangas con afectación al servicio de nóminas",
+        "datos": "Datos personales concretos no confirmados. Disponibilidad de sistemas de gestión de nóminas comprometida.",
+        "revisar": "2026-12-25",
+        "hechos": "El ataque se produjo el 18 de mayo de 2023 y el Ayuntamiento informó del proceso de recuperación el 1 de junio. La alcaldía sostuvo que los datos de vecinos estaban a salvo. La afectación de nóminas no acredita robo de sus datos.",
+        "respuesta": "El Ayuntamiento trabajó con técnicos en recuperar los sistemas y normalizar los pagos.",
+        "consejo": "Si trabajas para la entidad, verifica solicitudes de cambio de cuenta por el canal habitual de recursos humanos.",
+        "revision": "2026-12-18",
+        "fuentes": [
+          [
+            "El Español: declaración municipal y efectos del ataque",
+            "https://www.elespanol.com/treintayseis/actualidad/galicia/20230601/concello-cangas-asegura-trabaja-sin-descanso-solucionar-ciberataque/768173675_0.amp.html"
+          ],
+          [
+            "La Voz de Galicia: reanudación del pago de nóminas",
+            "https://www.lavozdegalicia.es/amp/noticia/vigo/2023/06/05/liberan-primeras-nominas-tras-ciberataque-concello-cangas/00031685988595257201822.htm"
+          ]
+        ],
+        "ibex35": null,
+        "gran_empresa": 0,
+        "publica": "organismo",
+        "participacion_publica": null
+      },
+      "sector": "Administración",
+      "nota_editorial": "Caso límite: afectación de servicio que maneja datos personales, no prueba de robo. Si se exige prueba directa de indisponibilidad de los datos (no solo el servicio), mantener en observación fuera del registro.",
+      "decision": "caso_limite",
+      "sintesis_editorial": "El Ayuntamiento confirmó un ransomware que interrumpió sistemas y retrasó nóminas de personal municipal. No se publicó confirmación de extracción de datos."
+    },
+    {
+      "ficha": {
+        "empresa": "globalcaja",
+        "nombre": "Globalcaja",
+        "fecha": "2023-06-02",
+        "riesgo": "Medio",
+        "resumen": "Datos sin confirmar",
+        "titulo": "Ransomware en dispositivos locales de Globalcaja",
+        "datos": "Sin categorías personales confirmadas; presuntos documentos identificativos atribuidos por atacantes sin confirmación.",
+        "revisar": "2026-12-25",
+        "hechos": "El ataque fue detectado el 1 de junio de 2023 y comunicado el día 2. La entidad delimitó la incidencia a dispositivos locales y aclaró que operaciones y cuentas de clientes no estaban afectadas.",
+        "respuesta": "Activó sus protocolos, aisló equipos y trabajó en restablecer los servicios.",
+        "consejo": "No facilites credenciales bancarias, códigos ni documentos ante supuestos avisos del banco. Comprueba los mensajes con Globalcaja.",
+        "revision": "2026-12-18",
+        "fuentes": [
+          [
+            "Comunicado de Globalcaja reproducido en LinkedIn",
+            "https://es.linkedin.com/posts/somosglobalcaja_comunicado-oficial-en-el-d%C3%ADa-de-ayer-registramos-activity-7070314375911194624-3N8q"
+          ],
+          [
+            "The Record: confirmación de Globalcaja",
+            "https://therecord.media/spain-globalcaja-bank-confirms-ransomware-attack"
+          ]
+        ],
+        "ibex35": null,
+        "gran_empresa": 0,
+        "publica": null,
+        "participacion_publica": null
+      },
+      "sector": "Banca",
+      "nota_editorial": "Medio provisional: operaciones excluidas, no se presume exclusión de documentos o credenciales ni su robo. Distinto de Caja Rural/RSI de finales de 2022 registrado 2025-02-13.",
+      "decision": "incorporar",
+      "sintesis_editorial": "La entidad confirmó un ataque a determinados dispositivos locales. Excluyó afectación de cuentas, operaciones y acuerdos de clientes, sin verificar la extracción de documentación que afirmó el atacante."
+    },
+    {
+      "ficha": {
+        "empresa": "idcgames",
+        "nombre": "IDC Games",
+        "fecha": "2021-11-17",
+        "riesgo": "Alto",
+        "resumen": "Correo, usuario y hash de contraseña",
+        "titulo": "Exposición de cuentas de IDC Games con hashes de contraseñas",
+        "datos": "Correo electrónico, nombre de usuario y hash de contraseña MD5 con sal.",
+        "revisar": null,
+        "hechos": "HIBP sitúa la exposición en marzo de 2021 y publicó la entrada el 17 de noviembre de 2021. Los registros llegaron a circular públicamente. No existe desglose de usuarios españoles.",
+        "respuesta": "No se ha localizado respuesta pública de IDC Games ni confirmación de medidas aplicadas.",
+        "consejo": "Si utilizabas IDC Games, cambia la contraseña y todas las que reutilizaste. Activa doble factor donde esté disponible.",
+        "revision": "2026-12-18",
+        "fuentes": [
+          [
+            "Have I Been Pwned: IDC Games",
+            "https://haveibeenpwned.com/Breach/IDCGames"
+          ]
+        ],
+        "ibex35": null,
+        "gran_empresa": 0,
+        "publica": null,
+        "participacion_publica": null
+      },
+      "sector": "Ocio",
+      "nota_editorial": "Evidencia independiente de datos, no confirmación corporativa. MD5 es un hash, no cifrado; la cifra no equivale a residentes en España.",
+      "decision": "incorporar",
+      "sintesis_editorial": "Have I Been Pwned incorporó unos cuatro millones de registros de cuentas de IDC Games, incluidos hashes de contraseña. No se ha encontrado comunicado corporativo."
+    },
+    {
+      "ficha": {
+        "empresa": "loreal",
+        "nombre": "L'Oréal",
+        "fecha": "2023-10-03",
+        "riesgo": "Alto",
+        "resumen": "DNI, domicilio e incentivos",
+        "titulo": "Exposición de datos de trabajadores de clientes de L’Oréal",
+        "datos": "Nombre, DNI, domicilio postal e importe de incentivos comerciales de 2022-2023.",
+        "revisar": null,
+        "hechos": "El ataque al proveedor ocurrió el 28 de agosto de 2023. L'Oréal fue informada el 3 de octubre y comunicó que los datos habían sido sustraídos y publicados temporalmente en la dark web. No se acredita afectación de todos los consumidores de la marca.",
+        "respuesta": "La compañía declaró haber notificado a AEPD y denunciado los hechos, indicó la retirada de los datos y comunicó avances policiales, incluidas detenciones.",
+        "consejo": "Desconfía de comunicaciones sobre incentivos o pagos y verifica las solicitudes de documentos por canales oficiales.",
+        "revision": "2026-12-18",
+        "fuentes": [
+          [
+            "Comunicado de L'Oréal (contenido indexado)",
+            "https://www.loreal.com/es-es/espana/blog/tecnologia/comunicado-loreal-para-afectados-por-ciberataque/"
+          ],
+          [
+            "Comunicado de L'Oréal (copia de Internet Archive, por verificar)",
+            "http://web.archive.org/web/20260708123736/https://www.loreal.com/es-es/espana/blog/tecnologia/comunicado-loreal-para-afectados-por-ciberataque/"
+          ],
+          [
+            "Resultados 2025 de L'Oréal",
+            "https://www.loreal-finance.com/eng/press-release/2025-annual-results"
+          ]
+        ],
+        "ibex35": null,
+        "gran_empresa": 1,
+        "publica": null,
+        "participacion_publica": null
+      },
+      "sector": "Comercio",
+      "nota_editorial": "3 de octubre es fecha documentada de aviso del proveedor a L'Oréal, no de publicación al público. El comunicado original se pudo contrastar en índice, pero no cargar directamente ni abrir el archivo: comprobar copia antes de publicación. Facturación mundial >1.000 M€.",
+      "decision": "verificar_enlace_archivado",
+      "sintesis_editorial": "Un proveedor de L'Oréal sufrió un ataque que expuso datos de empleados de clientes de farmacia y perfumería que recibían incentivos comerciales."
+    }
+  ],
+  "exclusiones": [
+    {
+      "nombre": "Alhora",
+      "decision": "No incorporar",
+      "motivo": "La resolución de archivo AI-00499-2024 de AEPD recoge una denuncia por supuestos CSV públicos, pero declara insuficiente la prueba para acreditar una infracción e identificar al responsable. No hay confirmación independiente del incidente. Las cantidades de filas (3.804, 919 y 596) no son personas únicas ni una exposición acreditada. Reabrir solo si se obtiene evidencia pública adicional fiable.",
+      "fuentes": [
+        [
+          "AEPD: resolución de archivo",
+          "https://www.aepd.es/documento/ai-00499-2024.pdf"
+        ]
+      ]
+    },
+    {
+      "nombre": "Ayuntamiento de Collado Villalba",
+      "decision": "No incorporar",
+      "motivo": "Ransomware confirmado, pero el comunicado posterior de recuperación total indicó que los informes no constataron una filtración ni pérdida de datos personales. No basta la incertidumbre inicial ni una reivindicación. Mantener fuera salvo nueva confirmación de afectación personal (incluida una brecha de disponibilidad de datos, no la mera caída de servicios).",
+      "fuentes": [
+        [
+          "Ayuntamiento: recuperación y conclusión",
+          "https://www.colladovillalba.es/-/el-ayuntamiento-restablece-la-normalidad-inform%C3%A1tica-y-recupera-el-100-de-sus-servicios-tras-el-ciberataque"
+        ],
+        [
+          "Telemadrid: recuperación tras el ataque",
+          "https://www.telemadrid.es/programas/telenoticias-1/El-Ayuntamiento-de-Collado-Villalba-se-recupera-del-ciberataque-2-2927727216--20260921025413.html"
+        ]
+      ]
+    }
+  ]
+}
