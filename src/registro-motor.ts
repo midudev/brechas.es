@@ -1,5 +1,5 @@
 import type { RegistroCliente } from 'virtual:registro-estatico'
-import { clave, describir, leer, ruta, type Filtros, type Vista } from './data/filtros'
+import { clave, claveSector, describir, leer, ruta, type Filtros, type Vista } from './data/filtros'
 import { fecha, miniatura, original, riesgos, type Distintivos, type Riesgo } from './data/registro'
 
 const buscador = document.querySelector<HTMLFormElement>('#buscador')!
@@ -10,6 +10,7 @@ const panel = campo('filtros')
 const filtrosSelect = [...panel.querySelectorAll<HTMLSelectElement>('select')]
 const year = campo<HTMLSelectElement>('year')
 const risk = campo<HTMLSelectElement>('risk')
+const sector = campo<HTMLSelectElement>('sector')
 const reiteradas = campo<HTMLInputElement>('repite')
 
 const entidadesHtml: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
@@ -40,6 +41,8 @@ interface BrechaLocal extends Distintivos {
   fecha: string
   riesgo: Riesgo
   riesgoIdx: number
+  /** Clave del sector, como en la URL. */
+  sector: string
   resumen: string
   revisar: boolean
   texto: string
@@ -49,6 +52,7 @@ interface DatosLocales {
   brechas: BrechaLocal[]
   empresasOrdenadas: EntidadLocal[]
   repetidas: Set<string>
+  sectores: string[]
 }
 
 let promesaDatos: Promise<DatosLocales | null> | undefined
@@ -62,6 +66,7 @@ function cargarDatos(): Promise<DatosLocales | null> {
         if (!raw) return null
         const conteo = new Int32Array(raw.e.length)
         const ultima = new Array<string>(raw.e.length).fill('')
+        const clavesSector = raw.e.map((e) => claveSector(e[6]))
         const brechas: BrechaLocal[] = new Array(raw.b.length)
         for (let i = 0; i < raw.b.length; i++) {
           const [ei, fechaIso, riesgoIdx, resumen, extraNorm, revisar] = raw.b[i]
@@ -78,6 +83,7 @@ function cargarDatos(): Promise<DatosLocales | null> {
             fecha: fechaIso,
             riesgo: riesgos[riesgoIdx],
             riesgoIdx,
+            sector: clavesSector[ei],
             resumen,
             revisar: !!revisar,
             texto: `${normalizar(`${nombre} ${id} ${resumen}`)} ${extraNorm}`,
@@ -102,7 +108,7 @@ function cargarDatos(): Promise<DatosLocales | null> {
           })
         }
         empresasOrdenadas.sort((a, b) => alfabetico(a.nombre, b.nombre))
-        return { brechas, empresasOrdenadas, repetidas }
+        return { brechas, empresasOrdenadas, repetidas, sectores: [...new Set(raw.e.map((e) => e[6]))] }
       })
       .catch(() => {
         promesaDatos = undefined
@@ -207,6 +213,7 @@ function renderLocal(datos: DatosLocales, vista: Vista, filtros: Filtros) {
   for (const b of datos.brechas) {
     if (filtros.anio && !b.fecha.startsWith(filtros.anio)) continue
     if (filtros.riesgo && b.riesgo !== filtros.riesgo) continue
+    if (filtros.sector && b.sector !== filtros.sector) continue
     if (filtros.reiteradas && !datos.repetidas.has(b.empresa)) continue
     if (qNorm && !b.texto.includes(qNorm)) continue
     filtradas.push(b)
@@ -215,7 +222,7 @@ function renderLocal(datos: DatosLocales, vista: Vista, filtros: Filtros) {
   const ids = new Set(filtradas.map((b) => b.empresa))
   const empresas = porEmpresa ? datos.empresasOrdenadas.filter((e) => ids.has(e.id)) : []
 
-  const detalle = describir(filtros, vista)
+  const detalle = describir(filtros, vista, datos.sectores)
   const titulo =
     (porEmpresa
       ? 'Empresas con brechas de seguridad'
@@ -364,6 +371,7 @@ export function alVolver() {
   buscar.value = estado.q ?? ''
   year.value = estado.anio ?? ''
   risk.value = estado.riesgo ? clave(estado.riesgo) : ''
+  sector.value = estado.sector ?? ''
   reiteradas.checked = !!estado.reiteradas
   fijarOrden(!!estado.antiguas && vista === 'brechas')
   void actualizar(false, true, { vista, filtros: estado })

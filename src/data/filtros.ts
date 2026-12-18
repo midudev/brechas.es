@@ -1,9 +1,11 @@
 import { riesgos, type Riesgo } from './registro.ts'
 
-/** Cada combinación de filtros tiene una única URL: /brechas/2026/riesgo-alto/reiteradas/?q=dni */
+/** Cada combinación de filtros tiene una única URL: /brechas/2026/riesgo-alto/sector-salud/reiteradas/?q=dni */
 export interface Filtros {
   anio?: string
   riesgo?: Riesgo
+  /** Clave del sector, como «administracion». */
+  sector?: string
   reiteradas?: boolean
   q?: string
   antiguas?: boolean
@@ -11,11 +13,26 @@ export interface Filtros {
 export type Vista = 'brechas' | 'empresas'
 
 export const clave = (riesgo: Riesgo) => riesgo.toLowerCase().replace(' ', '-')
+/** El sector tal como va en la URL: sin tildes, espacios ni mayúsculas. */
+export const claveSector = (sector: string) =>
+  sector
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+const esSector = (valor?: string | null) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(valor ?? '')
 const riesgoDe = (valor?: string | null) => riesgos.find((r) => clave(r) === valor)
 const esAnio = (valor?: string | null) => /^20\d\d$/.test(valor ?? '')
 
-export function ruta(vista: Vista, { anio, riesgo, reiteradas, q, antiguas }: Filtros = {}) {
-  const partes = [vista, anio, riesgo && 'riesgo-' + clave(riesgo), reiteradas && 'reiteradas']
+export function ruta(vista: Vista, { anio, riesgo, sector, reiteradas, q, antiguas }: Filtros = {}) {
+  const partes = [
+    vista,
+    anio,
+    riesgo && 'riesgo-' + clave(riesgo),
+    sector && 'sector-' + sector,
+    reiteradas && 'reiteradas',
+  ]
   const query = new URLSearchParams()
   if (q) query.set('q', q)
   if (antiguas) query.set('orden', 'antiguas')
@@ -30,14 +47,17 @@ export function leer(camino: string | undefined, query: URLSearchParams): Filtro
   }
   for (const parte of camino?.split('/').filter(Boolean) ?? []) {
     const riesgo = parte.startsWith('riesgo-') && riesgoDe(parte.slice(7))
+    const sector = parte.startsWith('sector-') && parte.slice(7)
     if (esAnio(parte) && !filtros.anio) filtros.anio = parte
     else if (riesgo && !filtros.riesgo) filtros.riesgo = riesgo
+    else if (sector && esSector(sector) && !filtros.sector) filtros.sector = sector
     else if (parte === 'reiteradas' && !filtros.reiteradas) filtros.reiteradas = true
     else return null
   }
   // El formulario envía los filtros como parámetros; la página los redirige a su camino.
   if (esAnio(query.get('anio'))) filtros.anio = query.get('anio')!
   filtros.riesgo = riesgoDe(query.get('riesgo')) ?? filtros.riesgo
+  if (esSector(query.get('sector'))) filtros.sector = query.get('sector')!
   filtros.reiteradas ||= query.has('reiteradas') || undefined
   return filtros
 }
@@ -47,15 +67,21 @@ export const esCanonica = (url: URL, vista: Vista, filtros: Filtros) => {
   const corte = destino.indexOf('?')
   return (
     url.pathname === (corte < 0 ? destino : destino.slice(0, corte)) &&
-    !['anio', 'riesgo', 'reiteradas'].some((campo) => url.searchParams.has(campo)) &&
+    !['anio', 'riesgo', 'sector', 'reiteradas'].some((campo) => url.searchParams.has(campo)) &&
     url.searchParams.get('q') !== ''
   )
 }
 
-export function describir({ anio, riesgo, reiteradas }: Filtros, vista: Vista) {
+/** Los nombres de los sectores permiten escribirlos con sus tildes y mayúsculas. */
+export function describir(
+  { anio, riesgo, sector, reiteradas }: Filtros,
+  vista: Vista,
+  sectores: string[],
+) {
   return [
     riesgo && 'de riesgo ' + riesgo.toLowerCase(),
     anio && (riesgo ? 'en ' : 'de ') + anio,
+    sector && 'del sector ' + (sectores.find((s) => claveSector(s) === sector) ?? sector),
     reiteradas && (vista === 'empresas' ? 'en más de una ocasión' : 'en empresas con varios casos'),
   ]
     .filter(Boolean)

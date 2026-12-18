@@ -14,11 +14,12 @@ import { slug } from '../data/registro'
 
 export const prerender = false
 
-const [{ brechas, empresas, revision }, ultimas, graves, anios] = await Promise.all([
+const [{ brechas, empresas, revision }, ultimas, graves, anios, sectores] = await Promise.all([
   datos.totales(),
   datos.ultimas(10),
   datos.masGraves(),
   datos.anios(),
+  datos.sectores(),
 ])
 ---
 
@@ -42,7 +43,7 @@ const [{ brechas, empresas, revision }, ultimas, graves, anios] = await Promise.
   </section>
   <Graves brechas={graves} />
   <section aria-label="Últimas brechas" id="registro">
-    <Buscador vista="brechas" {anios} {brechas} {empresas} />
+    <Buscador vista="brechas" {anios} {sectores} {brechas} {empresas} />
     <Filas brechas={ultimas} eager={0} />
     <a class="todas" href="/brechas/">
       Ver las {brechas} brechas <Icon name="arrow" size={17} />

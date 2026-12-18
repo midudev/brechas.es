@@ -2,7 +2,7 @@
 import { strict as assert } from 'node:assert'
 import { accessSync } from 'node:fs'
 import { leerRegistro } from './registro.mjs'
-import { ruta } from '../src/data/filtros.ts'
+import { claveSector, ruta } from '../src/data/filtros.ts'
 import { graves, original, riesgos, slug } from '../src/data/registro.ts'
 import {
   conMarca,
@@ -72,6 +72,7 @@ if (host) {
   const site = 'https://brechas.es'
   const pedir = (path) => fetch(new URL(path, host), { redirect: 'manual' })
   const contar = (html, patron) => html.match(patron)?.length ?? 0
+  const sectorDe = new Map(empresas.map((e) => [e.id, claveSector(e.sector)]))
   // Cada filtro tiene su lista de brechas y su lista de empresas.
   const filtradas = [
     [{}, brechas],
@@ -79,6 +80,10 @@ if (host) {
     ...riesgos
       .map((riesgo) => [{ riesgo }, brechas.filter((b) => b.riesgo === riesgo)])
       .filter(([, casos]) => casos.length),
+    ...[...Map.groupBy(brechas, (b) => sectorDe.get(b.empresa))].map(([sector, casos]) => [
+      { sector },
+      casos,
+    ]),
   ]
   const listas = new Map([
     ['/', 10],
@@ -246,6 +251,11 @@ if (host) {
     const etiquetas = contar(html, /class="etiquetas"/g)
     const conEtiquetas = (b) => etiquetadas.has(b.empresa) || b.revisar
     const [, tipo, empresa] = path.match(/^\/(brecha|empresa)\/([a-z0-9]+)/) ?? []
+    if (tipo)
+      assert(
+        html.includes(`href="${ruta('brechas', { sector: sectorDe.get(empresa) })}"`),
+        'Enlace al sector en ' + path,
+      )
     if (tipo === 'brecha') {
       const caso = brechas.find((b) => path === `/brecha/${slug(b)}/`)
       assert.equal(etiquetas, Number(!!conEtiquetas(caso)), path)
@@ -269,6 +279,7 @@ if (host) {
     ['/brechas/?anio=2026&riesgo=alto&q=dni', combinada],
     ['/brechas/riesgo-alto/2026/?q=dni', combinada],
     ['/empresas/?anio=&riesgo=&reiteradas=1&q=', ruta('empresas', { reiteradas: true })],
+    ['/brechas/?anio=&riesgo=&sector=salud&q=', ruta('brechas', { sector: 'salud' })],
   ]) {
     const res = await pedir(origen)
     assert.equal(res.status, 301, origen)
@@ -276,7 +287,12 @@ if (host) {
   }
   const busqueda = await (await pedir(combinada)).text()
   assert(busqueda.includes('noindex') && contar(busqueda, /href="\/brecha\//g) > 0)
-  for (const path of ['/brechas/nada/', '/brecha/nada-2026-01-01/', '/empresa/nada/'])
+  for (const path of [
+    '/brechas/sector-nada/',
+    '/brechas/nada/',
+    '/brecha/nada-2026-01-01/',
+    '/empresa/nada/',
+  ])
     assert.equal((await pedir(path)).status, 404, path)
 
   // Servidor MCP: la búsqueda se compara con el registro.

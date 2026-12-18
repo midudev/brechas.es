@@ -18,11 +18,15 @@ interface Props {
 }
 const { vista, filtros } = Astro.props
 const porEmpresa = vista === 'empresas'
-const [brechas, anios] = await Promise.all([datos.filtrar(filtros), datos.anios()])
+const [brechas, anios, sectores] = await Promise.all([
+  datos.filtrar(filtros),
+  datos.anios(),
+  datos.sectores(),
+])
 const ids = new Set(brechas.map((b) => b.empresa))
 const empresas = porEmpresa ? await datos.empresas(ids) : []
 
-const detalle = describir(filtros, vista)
+const detalle = describir(filtros, vista, sectores)
 const titulo =
   (porEmpresa
     ? 'Empresas con brechas de seguridad'
@@ -41,7 +45,14 @@ const total =
 <Layout
   title={titulo}
   imagePath={
-    ruta(vista, filtros.anio ? { anio: filtros.anio } : { riesgo: filtros.riesgo })
+    ruta(
+      vista,
+      filtros.anio
+        ? { anio: filtros.anio }
+        : filtros.riesgo
+          ? { riesgo: filtros.riesgo }
+          : { sector: filtros.sector },
+    )
   }
   description={`${titulo}: ${total} en España, con ${porEmpresa ? 'el número de casos y la fecha del último aviso de cada una' : 'los datos afectados, la fecha del aviso y las fuentes de cada caso'}.`}
   items={
@@ -58,7 +69,7 @@ const total =
     </a>
     <span id="ancla-arriba" aria-hidden="true"></span>
     <h1 id="titulo">{titulo}</h1>
-    <Buscador {vista} {anios} {filtros} brechas={brechas.length} empresas={ids.size} vivo />
+    <Buscador {vista} {anios} {sectores} {filtros} brechas={brechas.length} empresas={ids.size} vivo />
     <div id="resultados">
       {!brechas.length ? (
         <div id="empty">

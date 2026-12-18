@@ -63,6 +63,13 @@ form {
   font-weight: 550;
   font-size: 17px;
 }
+.meta a.sector {
+  color: inherit;
+  font: inherit;
+}
+.meta a.sector:hover {
+  color: var(--red);
+}
 .rating .risk {
   color: var(--ink);
 }

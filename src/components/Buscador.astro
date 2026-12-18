@@ -1,20 +1,21 @@
 ---
 import Icon from './Icon.astro'
-import { clave, ruta, type Filtros, type Vista } from '../data/filtros'
+import { clave, claveSector, ruta, type Filtros, type Vista } from '../data/filtros'
 import { riesgos } from '../data/registro'
 
 interface Props {
   vista: Vista
   anios: string[]
+  sectores: string[]
   brechas: number
   empresas: number
   filtros?: Filtros
   /** Actualiza la lista sin recargar la página. */
   vivo?: boolean
 }
-const { vista, anios, brechas, empresas, filtros = {}, vivo } = Astro.props
-const { anio, riesgo, reiteradas, q, antiguas } = filtros
-const activos = !!(anio || riesgo || reiteradas)
+const { vista, anios, sectores, brechas, empresas, filtros = {}, vivo } = Astro.props
+const { anio, riesgo, sector, reiteradas, q, antiguas } = filtros
+const activos = !!(anio || riesgo || sector || reiteradas)
 ---
 
 <form id="buscador" action={ruta(vista)} data-vivo={vivo}>
@@ -108,6 +109,18 @@ const activos = !!(anio || riesgo || reiteradas)
               <option class={'level' + i} value={clave(r)} selected={r === riesgo}>
                 <span class="nivel" aria-hidden="true" />
                 {r}
+              </option>
+            ))}
+          </select>
+          <Icon name="chevron" size={16} />
+        </label>
+        <label>
+          <Icon name="sector" />
+          <select id="sector" name="sector" aria-label="Sector">
+            <option value="">Todos los sectores</option>
+            {sectores.map((s) => (
+              <option value={claveSector(s)} selected={claveSector(s) === sector}>
+                {s}
               </option>
             ))}
           </select>

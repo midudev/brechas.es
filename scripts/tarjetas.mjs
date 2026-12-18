@@ -6,7 +6,7 @@ import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas'
 import { encodePng8 } from './png8.mjs'
 import { leerRegistro } from './registro.mjs'
 import { fecha, miniatura, original, riesgos, slug } from '../src/data/registro.ts'
-import { ruta } from '../src/data/filtros.ts'
+import { claveSector, ruta } from '../src/data/filtros.ts'
 
 const sha1 = (partes) => {
   const h = createHash('sha1')
@@ -190,6 +190,8 @@ export async function tarjetas({ dir }) {
     detalle: 'España',
   })
 
+  const sectores = new Map(empresas.map((e) => [e.id, e.sector]))
+
   const tareas = [
     ...brechas.map((b) => ({
       path: '/brecha/' + slug(b) + '/',
@@ -222,6 +224,17 @@ export async function tarjetas({ dir }) {
       return [
         resumen(ruta('brechas', { riesgo }), 'Brechas ' + nivel, contar(casos)),
         resumen(ruta('empresas', { riesgo }), 'Empresas con brechas ' + nivel, entidades(casos)),
+      ]
+    }),
+    ...[...Map.groupBy(brechas, (b) => sectores.get(b.empresa))].flatMap(([nombre, casos]) => {
+      const sector = claveSector(nombre)
+      return [
+        resumen(ruta('brechas', { sector }), 'Brechas del sector ' + nombre, contar(casos)),
+        resumen(
+          ruta('empresas', { sector }),
+          'Empresas con brechas del sector ' + nombre,
+          entidades(casos),
+        ),
       ]
     }),
     resumen('/estadisticas/', 'Estadísticas de brechas de datos en España', 'Informes de la AEPD'),

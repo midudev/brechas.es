@@ -38,6 +38,7 @@ export interface Indice {
   reiteradas: () => Set<string>
   empresasOrdenadas: () => Empresa[]
   anios: () => string[]
+  sectores: () => string[]
   porRevision: () => Entrada[]
 }
 
@@ -323,6 +324,7 @@ function construirIndice(copia: CopiaIndice): Indice {
   let cacheReiteradas: Set<string> | undefined
   let cacheEmpresas: Empresa[] | undefined
   let cacheAnios: string[] | undefined
+  let cacheSectores: string[] | undefined
   let cacheRevision: Entrada[] | undefined
 
   const porAnio = () => {
@@ -390,6 +392,10 @@ function construirIndice(copia: CopiaIndice): Indice {
       return cacheEmpresas
     },
     anios: () => (cacheAnios ??= [...porAnio().keys()]),
+    sectores: () =>
+      (cacheSectores ??= [
+        ...new Set([...porEmpresa.keys()].map((id) => entidades.get(id)!.sector)),
+      ].sort(alfabetico)),
     porRevision: () =>
       (cacheRevision ??= brechas.toSorted((a, b) =>
         a.revision < b.revision ? 1 : a.revision > b.revision ? -1 : 0,

@@ -172,6 +172,7 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
     lista &&
     (url.searchParams.has('anio') ||
       url.searchParams.has('riesgo') ||
+      url.searchParams.has('sector') ||
       url.searchParams.has('reiteradas'))
   const cacheable = esLectura && !busqueda && !redirigeFiltro
 

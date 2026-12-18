@@ -75,6 +75,7 @@ function registroEstaticoPlugin() {
             e.gran_empresa,
             e.publica,
             e.participacion_publica,
+            e.sector,
           ]),
           b: brechas.map((b) => [
             indiceEmpresa.get(b.empresa),

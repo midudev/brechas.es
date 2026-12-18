@@ -50,6 +50,7 @@ declare module 'virtual:registro-estatico' {
       gran_empresa: number,
       publica: 'empresa' | 'organismo' | null,
       participacion_publica: string | null,
+      sector: string,
     ][]
     b: [
       empresaIdx: number,

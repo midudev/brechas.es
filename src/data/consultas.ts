@@ -1,5 +1,5 @@
 import { completarBrecha, leerDetalles, leerIndice, type Entrada } from './almacen'
-import type { Filtros } from './filtros'
+import { claveSector, type Filtros } from './filtros'
 import { graves, type Brecha, type Empresa, type Resumen } from './registro'
 
 // Fast-path para cadenas ASCII (sin tildes): evita NFD y la regex Unicode en la mayoría de los casos.
@@ -46,6 +46,16 @@ export async function anios() {
   return (await leerIndice()).anios()
 }
 
+/** Nombres de los sectores del registro, por orden alfabético. */
+export async function sectores() {
+  return (await leerIndice()).sectores()
+}
+
+/** Una URL con un sector que no existe debe dar 404. */
+export async function existeSector(clave?: string) {
+  return !clave || (await sectores()).some((s) => claveSector(s) === clave)
+}
+
 // Los textos normalizados solo se calculan una vez por ficha: cada pulsación del buscador los recorre.
 const textos = new WeakMap<Entrada, string>()
 function textoDe(b: Entrada) {
@@ -57,13 +67,23 @@ function textoDe(b: Entrada) {
   return texto
 }
 
-export async function filtrar({ anio, riesgo, reiteradas, q, antiguas }: Filtros): Promise<Entrada[]> {
+export async function filtrar({
+  anio,
+  riesgo,
+  sector: clave,
+  reiteradas,
+  q,
+  antiguas,
+}: Filtros): Promise<Entrada[]> {
   const idx = await leerIndice()
   const texto = q && normalizar(q)
-  if (!anio && !riesgo && !reiteradas && !texto) return antiguas ? idx.brechasAntiguas() : idx.brechas
+  const sector = clave && idx.sectores().find((s) => claveSector(s) === clave)
+  if (clave && !sector) return []
+  if (!anio && !riesgo && !sector && !reiteradas && !texto)
+    return antiguas ? idx.brechasAntiguas() : idx.brechas
 
   const origen = anio ? (idx.porAnio().get(anio) ?? []) : antiguas ? idx.brechasAntiguas() : idx.brechas
-  if (!riesgo && !reiteradas && !texto) {
+  if (!riesgo && !sector && !reiteradas && !texto) {
     return antiguas && anio
       ? origen.toSorted((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0))
       : origen
@@ -73,6 +93,7 @@ export async function filtrar({ anio, riesgo, reiteradas, q, antiguas }: Filtros
   const resultado = origen.filter(
     (b) =>
       (!riesgo || b.riesgo === riesgo) &&
+      (!sector || idx.entidades.get(b.empresa)!.sector === sector) &&
       (!repetidas || repetidas.has(b.empresa)) &&
       (!texto || textoDe(b).includes(texto)),
   )

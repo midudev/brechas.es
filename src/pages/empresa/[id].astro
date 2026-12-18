@@ -6,7 +6,7 @@ import Etiquetas from '../../components/Etiquetas.astro'
 import Icon from '../../components/Icon.astro'
 import Logo from '../../components/Logo.astro'
 import Riesgo from '../../components/Riesgo.astro'
-import { ruta } from '../../data/filtros'
+import { claveSector, ruta } from '../../data/filtros'
 import { slug, fecha } from '../../data/registro'
 import { descripcionEmpresa, porRiesgo, resumirHistorial, tituloEmpresa } from '../../data/textos'
 
@@ -60,7 +60,9 @@ for (const c of casos) if (c.revision > modificada) modificada = c.revision
     </a>
     <div class="meta">
       <Logo {id} size={40} />
-      {sector}
+      <a class="sector" href={ruta('brechas', { sector: claveSector(sector) })}>
+        {sector}
+      </a>
       <Etiquetas {empresa} enlaces />
     </div>
     <h1>Historial de {nombre}</h1>

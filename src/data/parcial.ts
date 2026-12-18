@@ -102,11 +102,11 @@ const iconoDown = '<span class="ic ic-down ic-14" aria-hidden="true"></span>'
 /** Respuesta HTML ligera para filtros y búsqueda en vivo (sin Layout, CSS inline ni JSON-LD). */
 export async function renderParcial(vista: Vista, filtros: Filtros, url: URL, site: URL) {
   const porEmpresa = vista === 'empresas'
-  const brechas = await datos.filtrar(filtros)
+  const [brechas, sectores] = await Promise.all([datos.filtrar(filtros), datos.sectores()])
   const ids = new Set(brechas.map((b) => b.empresa))
   const empresas: Empresa[] = porEmpresa ? await datos.empresas(ids) : []
 
-  const detalle = describir(filtros, vista)
+  const detalle = describir(filtros, vista, sectores)
   const titulo =
     (porEmpresa
       ? 'Empresas con brechas de seguridad'

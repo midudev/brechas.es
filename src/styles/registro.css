@@ -263,6 +263,9 @@
 .selects #year {
   width: 172px;
 }
+.selects #sector {
+  width: 208px;
+}
 .selects select:hover {
   border-color: #aba9a6;
   background: #f6f6f5;
@@ -561,7 +564,11 @@ input[type='checkbox'] {
   .selects label {
     min-width: 0;
   }
+  .selects label:last-child {
+    grid-column: 1 / -1;
+  }
   .selects #year,
+  .selects #sector,
   .selects select {
     width: 100%;
     padding: 0 27px 0 32px;
@@ -598,7 +605,8 @@ input[type='checkbox'] {
     gap: 7px;
   }
   .selects select,
-  .selects #year {
+  .selects #year,
+  .selects #sector {
     font-size: 12px;
     padding: 0 22px 0 26px;
   }
@@ -617,7 +625,8 @@ input[type='checkbox'] {
     display: none;
   }
   .selects select,
-  .selects #year {
+  .selects #year,
+  .selects #sector {
     padding-left: 9px;
   }
   .search input::placeholder {
