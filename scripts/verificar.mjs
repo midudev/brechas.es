@@ -165,6 +165,14 @@ if (host) {
   assert(rssText.includes('application/rss+xml'), '/rss.xml should declare atom:link type')
   const rssItems = [...rssText.matchAll(/<item>/g)].length
   assert.equal(rssItems, Math.min(20, brechas.length), 'RSS item count')
+  const revisadas = brechas.toSorted((a, b) => b.revision.localeCompare(a.revision)).slice(0, 20)
+  assert.equal(contar(rssText, /<category>/g), rssItems * 2, 'RSS categories')
+  assert.equal(contar(rssText, /Aviso del \d/g), rssItems, 'RSS breach dates')
+  assert.equal(
+    contar(rssText, /Alcance por confirmar/g),
+    revisadas.filter((b) => b.revisar).length,
+    'RSS pending scope',
+  )
   const image = await pedir('/registro.png')
   assert.equal(image.headers.get('content-type'), 'image/png')
   await image.body.cancel()
@@ -196,6 +204,7 @@ if (host) {
     assert.equal(contar(html, /<h1\b/g), 1, path)
     assert(html.includes(`rel="canonical" href="${site + path}"`), path)
     assert(html.includes('rel="alternate" type="application/rss+xml"'), 'RSS discovery link in ' + path)
+    assert(html.includes('<a href="/rss.xml"'), 'RSS footer link in ' + path)
     assert(html.includes(`property="og:url" content="${site + path}"`), path)
     const imagen = path === '/' ? '/registro.png' : '/og' + path.slice(0, -1) + '.png'
     assert(html.includes(`property="og:image" content="${site + imagen}"`), path)

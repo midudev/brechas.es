@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro'
 import { brechas } from 'virtual:registro-estatico'
+import { fecha } from '../data/registro'
 
 export const prerender = true
 
@@ -17,6 +18,8 @@ export const GET: APIRoute = ({ site }) => {
   const home = origin + '/'
   const rssUrl = origin + '/rss.xml'
   const xmlItems = items.map((b) => {
+    // pubDate es la última revisión: el texto aclara de cuándo es el aviso y si falta confirmar el alcance.
+    const contexto = `Aviso del ${fecha(b.fecha)}.${b.revisar ? ' Alcance por confirmar.' : ''}`
     const link = `${origin}/brecha/${b.slug}/`
     const titulo = escapar(b.titulo)
     const descripcion = escapar(`${b.nombre} · Riesgo ${b.riesgo}. ${b.resumen}`)
@@ -25,7 +28,9 @@ export const GET: APIRoute = ({ site }) => {
       <link>${link}</link>
       <guid isPermaLink="true">${link}</guid>
       <pubDate>${rfc822(b.revision)}</pubDate>
-      <description>${descripcion}</description>
+      <category>${escapar(b.sector)}</category>
+      <category>Riesgo ${b.riesgo.toLowerCase()}</category>
+      <description>${descripcion}. ${contexto}</description>
     </item>`
   })
   const xml =
