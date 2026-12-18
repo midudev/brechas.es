@@ -68,7 +68,9 @@ for (const c of casos) if (c.revision > modificada) modificada = c.revision
     {casos.map((c) => (
       <a class="case" href={'/brecha/' + slug(c) + '/'}>
         <div class="meta">
-          <time datetime={c.fecha}>{fecha(c.fecha)}</time>
+          <span>
+            Aviso del <time datetime={c.fecha}>{fecha(c.fecha)}</time>
+          </span>
           <Riesgo nivel={c.riesgo} />
           <Etiquetas porConfirmar={!!c.revisar} />
         </div>

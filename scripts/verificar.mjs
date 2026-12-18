@@ -230,6 +230,9 @@ if (host) {
       assert.equal(page.image, site + imagen)
       assert.match(page.dateModified, /^\d{4}-\d{2}-\d{2}$/)
       assert(html.includes('Fuentes'), path)
+      const { fecha, revision } = brechas.find((b) => path === `/brecha/${slug(b)}/`)
+      assert(html.includes(`Aviso del <time datetime="${fecha}"`), 'Fecha del aviso en ' + path)
+      assert(html.includes(`<time datetime="${revision}"`), 'Fecha de revisión en ' + path)
     }
     if (listas.has(path)) {
       const enlaces = path.startsWith('/empresas/') ? /href="\/empresa\//g : /href="\/brecha\//g

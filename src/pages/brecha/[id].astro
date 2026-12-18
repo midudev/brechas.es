@@ -44,7 +44,9 @@ const url = '/empresa/' + b.empresa + '/'
         {nombre}
       </a>
       <Etiquetas empresa={b} porConfirmar={!!b.revisar} enlaces />
-      <time datetime={b.fecha}>{fecha(b.fecha)}</time>
+      <span>
+        Aviso del <time datetime={b.fecha}>{fecha(b.fecha)}</time>
+      </span>
     </div>
     <h1>{b.titulo}</h1>
     <div class="rating">
@@ -73,6 +75,7 @@ const url = '/empresa/' + b.empresa + '/'
     <a class="history" href={url}>
       Historial de {nombre} · {count} {count === 1 ? 'brecha' : 'brechas'} <Icon name="arrow" />
     </a>
+    <p class="note">Última revisión de la ficha: <time datetime={b.revision}>{fecha(b.revision)}</time>.</p>
     <p class="note">
       Ver <a href={ruta('brechas', { anio: b.fecha.slice(0, 4) })}>brechas de {b.fecha.slice(0, 4)}</a> o{' '}
       <a href={ruta('brechas', { riesgo: b.riesgo })}>brechas de riesgo {b.riesgo.toLowerCase()}</a>.
