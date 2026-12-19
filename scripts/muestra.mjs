@@ -7,7 +7,7 @@ import { datos, leerDatos } from '../src/data/guias.ts'
 import { riesgos, slug } from '../src/data/registro.ts'
 
 const recientes = 12
-const tablas = ['empresas', 'origenes', 'brechas', 'sanciones', 'fuentes']
+const tablas = ['empresas', 'origenes', 'brechas', 'sanciones', 'fuentes', 'cambios']
 
 const ultima = readdirSync('migrations')
   .filter((archivo) => archivo.endsWith('.sql'))
@@ -21,6 +21,7 @@ const brechas = todas(
 const sanciones = new Map(todas('SELECT * FROM sanciones').map((s) => [slug(s), s.tipo]))
 // Las fuentes sin enlace son correos enviados a clientes.
 const porCorreo = new Set(todas("SELECT * FROM fuentes WHERE url = ''").map(slug))
+const corregidas = new Set(todas('SELECT empresa, fecha FROM cambios').map(slug))
 const porEmpresa = Map.groupBy(brechas, (b) => b.empresa)
 
 // Las más recientes, para la portada, y la primera que cumple cada caso que falte.
@@ -46,6 +47,7 @@ const criterios = [
   (b) => b.publica === 'organismo',
   (b) => b.participacion_publica,
   (b) => porCorreo.has(slug(b)),
+  (b) => corregidas.has(slug(b)),
   // `pnpm test` propone Iberdrola al buscar «iberdola» y busca «teléfono» en el MCP.
   (b) => b.empresa === 'iberdrola',
   (b) => /tel[eé]fono/i.test(b.datos),
@@ -75,6 +77,7 @@ const filtros = {
   brechas: (fila) => elegidas.has(slug(fila)),
   sanciones: (fila) => elegidas.has(slug(fila)),
   fuentes: (fila) => elegidas.has(slug(fila)),
+  cambios: (fila) => elegidas.has(slug(fila)),
 }
 
 const valor = (v) =>

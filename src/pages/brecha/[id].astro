@@ -126,6 +126,20 @@ const ajeno = esProveedorAjeno(origen, b.empresa, nombre)
         <li>{href ? <Externo href={href}>{label}</Externo> : label}</li>
       ))}
     </ul>
+    {
+      b.cambios.length > 0 && (
+        <>
+          <h2 id="cambios">Cambios en la ficha</h2>
+          <ul class="cambios">
+            {b.cambios.toReversed().map(([dia, nota]) => (
+              <li>
+                <time datetime={dia}>{fecha(dia)}</time>. {nota}
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
     <Mia id={b.empresa} />
     <a class="history" href={url}>
       Historial de {nombre} · {count} {count === 1 ? 'brecha' : 'brechas'} <Icon name="arrow" />
