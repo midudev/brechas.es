@@ -30,7 +30,8 @@ async function activar() {
         r.id === regla &&
         r.enabled &&
         r.matchers[0].value === 'aviso@brechas.es' &&
-        r.actions[0].type === 'forward',
+        // El Worker de brechas-avisos o, si está desactivado, el reenvío al buzón.
+        ['worker', 'forward'].includes(r.actions[0].type),
     )
   )
     return 'Revisar la regla antes de activar'
