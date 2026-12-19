@@ -13,7 +13,7 @@ import {
   tituloEmpresa,
 } from '../src/data/textos.ts'
 
-const { brechas, empresas, historial, fuentes } = leerRegistro()
+const { brechas, empresas, historial, fuentes, cambios } = leerRegistro()
 const anios = [...new Set(brechas.map((b) => b.fecha.slice(0, 4)))]
 
 for (const { id, sector, publica, participacion_publica } of empresas) {
@@ -28,6 +28,23 @@ const etiquetadas = new Set(
     .map((e) => e.id),
 )
 const documentadas = new Set(fuentes.map(slug))
+const fichas = new Map(brechas.map((b) => [slug(b), b]))
+for (const c of cambios) {
+  const caso = fichas.get(slug(c))
+  assert(caso, 'Cambio de una ficha que no existe: ' + slug(c))
+  assert(/^\d{4}-\d{2}-\d{2}$/.test(c.dia), 'Fecha de cambio no válida en ' + slug(c))
+  assert(
+    c.dia >= caso.fecha && c.dia <= caso.revision,
+    'Cambio fuera de fecha en ' + slug(c) + ' · ' + c.dia,
+  )
+  assert(
+    c.nota === c.nota.trim() && /\.$/.test(c.nota),
+    'La nota de un cambio debe acabar en punto: ' + slug(c),
+  )
+  assert(c.nota.length <= 200, 'Nota de cambio de más de 200 caracteres en ' + slug(c))
+}
+// La última nota de cada ficha, que el RSS publica si coincide con la revisión.
+const ultimoCambio = new Map(cambios.map((c) => [slug(c), c.dia]))
 for (const caso of brechas) assert(documentadas.has(slug(caso)), 'Faltan fuentes en ' + slug(caso))
 for (const { url } of fuentes) new URL(url)
 
@@ -177,6 +194,11 @@ if (host) {
     contar(rssText, /Alcance por confirmar/g),
     revisadas.filter((b) => b.revisar).length,
     'RSS pending scope',
+  )
+  assert.equal(
+    contar(rssText, /<title>Actualización: /g),
+    revisadas.filter((b) => ultimoCambio.get(slug(b)) === b.revision).length,
+    'RSS annotated changes',
   )
   const image = await pedir('/registro.png')
   assert.equal(image.headers.get('content-type'), 'image/png')

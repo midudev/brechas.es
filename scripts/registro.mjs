@@ -7,7 +7,10 @@ const consultas = [
   'SELECT b.*, e.nombre FROM brechas b JOIN empresas e ON e.id = b.empresa ORDER BY fecha DESC, empresa',
   'SELECT id, nombre, sector, ibex35, gran_empresa, publica, participacion_publica FROM empresas ORDER BY id',
   'SELECT empresa, fecha, titulo, url FROM fuentes ORDER BY empresa, fecha, orden',
+  // Puede estar vacía: las fichas que nunca se han corregido no tienen cambios.
+  'SELECT empresa, fecha, dia, nota FROM cambios ORDER BY empresa, fecha, dia, rowid',
 ]
+const opcionales = 1
 
 function leerMigraciones() {
   const db = new DatabaseSync(':memory:')
@@ -30,13 +33,14 @@ function leerD1() {
     stdio: ['ignore', 'pipe', 'inherit'],
   })
   const respuestas = JSON.parse(salida)
-  if (respuestas.length !== consultas.length || !respuestas.every((r) => r.success && r.results.length))
+  const completas = respuestas.slice(0, consultas.length - opcionales).every((r) => r.results.length)
+  if (respuestas.length !== consultas.length || !respuestas.every((r) => r.success) || !completas)
     throw new Error('D1 no ha devuelto el registro completo')
   return respuestas.map((r) => r.results)
 }
 
 // Las migraciones no están en el repositorio: sin ellas, como en Workers Builds, se lee la D1 de producción.
 export function leerRegistro() {
-  const [brechas, empresas, fuentes] = existsSync('migrations') ? leerMigraciones() : leerD1()
-  return { brechas, empresas, fuentes, historial: Map.groupBy(brechas, (b) => b.empresa) }
+  const [brechas, empresas, fuentes, cambios] = existsSync('migrations') ? leerMigraciones() : leerD1()
+  return { brechas, empresas, fuentes, cambios, historial: Map.groupBy(brechas, (b) => b.empresa) }
 }
