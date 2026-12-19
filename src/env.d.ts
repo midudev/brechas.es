@@ -36,6 +36,8 @@ declare module 'virtual:registro-estatico' {
     sector: string
     slug: string
     fechaMs: number
+    /** Correcciones de la ficha, de la más antigua a la más reciente. */
+    cambios: [dia: string, nota: string][]
   }
   export type EmpresaEstatica = import('./data/registro').Distintivos & {
     id: string

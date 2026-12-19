@@ -31,7 +31,12 @@ function registroEstaticoPlugin() {
     load(origen) {
       if (origen !== resuelto) return
       if (!cache) {
-        const { brechas: brechasRaw, empresas: empresasRaw, fuentes: fuentesRaw } = leerRegistro()
+        const {
+          brechas: brechasRaw,
+          empresas: empresasRaw,
+          fuentes: fuentesRaw,
+          cambios: cambiosRaw,
+        } = leerRegistro()
         const entidades = new Map(empresasRaw.map((e) => [e.id, e]))
         const fuentesPorSlug = new Map()
         for (const f of fuentesRaw) {
@@ -40,6 +45,8 @@ function registroEstaticoPlugin() {
           if (!lista) fuentesPorSlug.set(k, (lista = []))
           lista.push([f.titulo, f.url])
         }
+        // Del más antiguo al más reciente.
+        const cambiosPorSlug = Map.groupBy(cambiosRaw, (c) => c.empresa + '-' + c.fecha)
         const brechas = brechasRaw.map((b) => {
           const e = entidades.get(b.empresa)
           const s = b.empresa + '-' + b.fecha
@@ -64,6 +71,7 @@ function registroEstaticoPlugin() {
             revisar: b.revisar,
             slug: s,
             fuentes: fuentesPorSlug.get(s) ?? [],
+            cambios: (cambiosPorSlug.get(s) ?? []).map((c) => [c.dia, c.nota]),
           }
         })
         const indiceEmpresa = new Map(empresasRaw.map((e, i) => [e.id, i]))
