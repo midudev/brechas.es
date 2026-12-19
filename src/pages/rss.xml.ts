@@ -19,18 +19,25 @@ export const GET: APIRoute = ({ site }) => {
   const rssUrl = origin + '/rss.xml'
   const xmlItems = items.map((b) => {
     // pubDate es la última revisión: el texto aclara de cuándo es el aviso y si falta confirmar el alcance.
-    const contexto = `Aviso del ${fecha(b.fecha)}.${b.revisar ? ' Alcance por confirmar.' : ''}`
-    const link = `${origin}/brecha/${b.slug}/`
-    const titulo = escapar(b.titulo)
+    // Si la revisión es una corrección anotada, sale como entrada nueva con su propio guid y la nota.
+    const [dia, nota] = b.cambios.at(-1) ?? []
+    const cambio = dia === b.revision ? ` Cambio del ${fecha(dia)}: ${nota}` : ''
+    const contexto = `Aviso del ${fecha(b.fecha)}.${b.revisar ? ' Alcance por confirmar.' : ''}${cambio}`
+    const ficha = `${origin}/brecha/${b.slug}/`
+    const link = cambio ? ficha + '#cambios' : ficha
+    const guid = cambio
+      ? `<guid isPermaLink="false">${ficha}#cambio-${b.revision}</guid>`
+      : `<guid isPermaLink="true">${ficha}</guid>`
+    const titulo = escapar((cambio ? 'Actualización: ' : '') + b.titulo)
     const descripcion = escapar(`${b.nombre} · riesgo ${b.riesgo.toLowerCase()}. ${b.resumen}`)
     return `    <item>
       <title>${titulo}</title>
       <link>${link}</link>
-      <guid isPermaLink="true">${link}</guid>
+      ${guid}
       <pubDate>${rfc822(b.revision)}</pubDate>
       <category>${escapar(b.sector)}</category>
       <category>Riesgo ${b.riesgo.toLowerCase()}</category>
-      <description>${descripcion}. ${contexto}</description>
+      <description>${descripcion}. ${escapar(contexto)}</description>
     </item>`
   })
   const xml =
