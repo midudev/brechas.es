@@ -195,6 +195,11 @@ if (host) {
     revisadas.filter((b) => b.revisar).length,
     'RSS pending scope',
   )
+  assert.equal(
+    contar(rssText, /<title>Actualización: /g),
+    revisadas.filter((b) => ultimoCambio.get(slug(b)) === b.revision).length,
+    'RSS annotated changes',
+  )
   const image = await pedir('/registro.png')
   assert.equal(image.headers.get('content-type'), 'image/png')
   await image.body.cancel()
