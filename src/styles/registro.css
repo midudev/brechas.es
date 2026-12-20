@@ -19,6 +19,13 @@
     22% 27%
   );
 }
+/* La barra de pestañas, búsqueda y filtros acompaña al listado al desplazarse. */
+#buscador {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: white;
+}
 .toolbar,
 .tools,
 .search,
