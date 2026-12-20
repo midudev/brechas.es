@@ -340,7 +340,12 @@ export async function actualizar(
     document.getElementById('vistas')!.innerHTML = vistasHtml
     document.getElementById('resultados')!.innerHTML = resultadosHtml
   }
-  const fundido = !escribiendo && !matchMedia('(prefers-reduced-motion: reduce)').matches
+  // Con el cajón de filtros abierto no hay fundido: la cabecera, con nombre propio en la transición,
+  // se pintaría un instante por encima del cajón.
+  const fundido =
+    !escribiendo &&
+    !panel.classList.contains('abierto') &&
+    !matchMedia('(prefers-reduced-motion: reduce)').matches
   if (fundido && document.startViewTransition)
     await document.startViewTransition(cambiar).updateCallbackDone
   else cambiar()
