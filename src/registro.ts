@@ -185,9 +185,14 @@ document.addEventListener('click', (event) => {
   )
 })
 
+// Con el cajón abierto, cada ficha pulsada deja una entrada en el historial: al volver, las fichas
+// han de marcar lo que alVolver ha puesto en los desplegables.
 window.addEventListener('popstate', () =>
   usar(
-    (m) => m.alVolver(),
+    (m) => {
+      m.alVolver()
+      if (panel.classList.contains('abierto')) sincronizarFichas()
+    },
     () => location.reload(),
   ),
 )

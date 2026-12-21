@@ -1,4 +1,5 @@
 import { beforeAll, expect, test } from 'bun:test'
+import type { Window } from 'happy-dom'
 import { $, abrir, delServidor, escribir, hasta } from './navegador'
 
 const fichas = (raiz: ParentNode = document) =>
@@ -54,4 +55,36 @@ test('sin resultados propone la empresa parecida', async () => {
   const sugerencia = await hasta(() => document.querySelector('#empty .sugerencia a'))
   expect(sugerencia.getAttribute('href')).toBe('/empresa/iberdrola/')
   expect(location.pathname + location.search).toBe('/brechas/?q=iberdola')
+})
+
+test('en el móvil, al volver atrás con el cajón abierto las fichas marcan el filtro de la URL', async () => {
+  const { happyDOM } = window as unknown as Window
+  const { innerWidth, innerHeight } = window
+  happyDOM.setViewport({ width: 390, height: 844 })
+  try {
+    $('#limpiar').click()
+    $('#borrar').click()
+    await hasta(() => location.pathname + location.search === '/brechas/')
+    $('#filtrar').click()
+    expect($('#filtros').classList.contains('abierto')).toBe(true)
+    const fila = $('.chips[data-campo="year"]')
+    const todos = $<HTMLButtonElement>('.chip[data-valor=""]', fila)
+    const anio = $<HTMLButtonElement>('.chip:not([data-valor=""])', fila)
+    anio.click()
+    await hasta(() => location.pathname === `/brechas/${anio.dataset.valor}/`)
+    expect(anio.getAttribute('aria-pressed')).toBe('true')
+
+    history.back()
+    await hasta(() => location.pathname === '/brechas/' && !$<HTMLSelectElement>('#year').value)
+    expect(todos.getAttribute('aria-pressed')).toBe('true')
+    expect(anio.getAttribute('aria-pressed')).toBe('false')
+    await comoElServidor()
+
+    // Y la ficha del año vuelve a filtrar.
+    anio.click()
+    await hasta(() => location.pathname === `/brechas/${anio.dataset.valor}/`)
+  } finally {
+    $('#cerrar-filtros').click()
+    happyDOM.setViewport({ width: innerWidth, height: innerHeight })
+  }
 })
