@@ -30,6 +30,7 @@ article .niveles {
 .meta,
 .rating,
 .sources,
+.cambios,
 .history,
 .case .action,
 article .note,
@@ -69,6 +70,9 @@ form {
 }
 .meta a.sector:hover {
   color: var(--red);
+}
+.cambios time {
+  color: var(--muted);
 }
 .rating .risk {
   color: var(--ink);

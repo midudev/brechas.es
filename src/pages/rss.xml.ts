@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro'
 import { brechas } from 'virtual:registro-estatico'
+import { correccionAnunciada } from '../data/cambios'
 import { fecha } from '../data/registro'
 
 export const prerender = true
@@ -19,18 +20,25 @@ export const GET: APIRoute = ({ site }) => {
   const rssUrl = origin + '/rss.xml'
   const xmlItems = items.map((b) => {
     // pubDate es la última revisión: el texto aclara de cuándo es el aviso y si falta confirmar el alcance.
-    const contexto = `Aviso del ${fecha(b.fecha)}.${b.revisar ? ' Alcance por confirmar.' : ''}`
-    const link = `${origin}/brecha/${b.slug}/`
-    const titulo = escapar(b.titulo)
+    // Si la revisión es una corrección anotada, sale como entrada nueva con su propio guid y la nota.
+    const correccion = correccionAnunciada(b)
+    const cambio = correccion ? ` Cambio del ${fecha(correccion[0])}: ${correccion[1]}` : ''
+    const contexto = `Aviso del ${fecha(b.fecha)}.${b.revisar ? ' Alcance por confirmar.' : ''}${cambio}`
+    const ficha = `${origin}/brecha/${b.slug}/`
+    const link = cambio ? ficha + '#cambios' : ficha
+    const guid = cambio
+      ? `<guid isPermaLink="false">${ficha}#cambio-${b.revision}</guid>`
+      : `<guid isPermaLink="true">${ficha}</guid>`
+    const titulo = escapar((cambio ? 'Actualización: ' : '') + b.titulo)
     const descripcion = escapar(`${b.nombre} · riesgo ${b.riesgo.toLowerCase()}. ${b.resumen}`)
     return `    <item>
       <title>${titulo}</title>
       <link>${link}</link>
-      <guid isPermaLink="true">${link}</guid>
+      ${guid}
       <pubDate>${rfc822(b.revision)}</pubDate>
       <category>${escapar(b.sector)}</category>
       <category>Riesgo ${b.riesgo.toLowerCase()}</category>
-      <description>${descripcion}. ${contexto}</description>
+      <description>${descripcion}. ${escapar(contexto)}</description>
     </item>`
   })
   const xml =

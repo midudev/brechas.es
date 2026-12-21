@@ -9,7 +9,10 @@ const consultas = [
   'SELECT empresa, fecha, titulo, url FROM fuentes ORDER BY empresa, fecha, orden',
   'SELECT id, nombre, descripcion FROM origenes ORDER BY id',
   'SELECT * FROM sanciones ORDER BY fecha DESC, empresa',
+  // Puede estar vacía: las fichas que nunca se han corregido no tienen cambios.
+  'SELECT empresa, fecha, dia, nota FROM cambios ORDER BY empresa, fecha, dia, rowid',
 ]
+const opcionales = 1
 
 /** Aplica en memoria los archivos SQL de una carpeta, en orden. Quien la abre la cierra. */
 export function aplicarMigraciones(carpeta) {
@@ -38,7 +41,8 @@ function leerD1() {
     stdio: ['ignore', 'pipe', 'inherit'],
   })
   const respuestas = JSON.parse(salida)
-  if (respuestas.length !== consultas.length || !respuestas.every((r) => r.success && r.results.length))
+  const completas = respuestas.slice(0, consultas.length - opcionales).every((r) => r.results.length)
+  if (respuestas.length !== consultas.length || !respuestas.every((r) => r.success) || !completas)
     throw new Error('D1 no ha devuelto el registro completo')
   return respuestas.map((r) => r.results)
 }
@@ -49,7 +53,7 @@ let avisado = false
 // Sin ninguna de las dos, o con REGISTRO=muestra, se usa la selección de fichas de `muestra/`.
 export function leerRegistro() {
   const muestra = process.env.REGISTRO === 'muestra' || (!existsSync('migrations') && !conCuenta)
-  const [brechas, empresas, fuentes, origenes, sanciones] = muestra
+  const [brechas, empresas, fuentes, origenes, sanciones, cambios] = muestra
     ? leerMigraciones('muestra')
     : existsSync('migrations')
       ? leerMigraciones('migrations')
@@ -64,6 +68,7 @@ export function leerRegistro() {
     fuentes,
     origenes,
     sanciones,
+    cambios,
     historial: Map.groupBy(brechas, (b) => b.empresa),
   }
 }
