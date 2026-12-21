@@ -56,6 +56,12 @@ Admite todas las versiones del protocolo: la 2026-07-28, en la que cada petició
 
 Cada IP puede hacer 30 búsquedas por minuto, con un límite independiente del formulario de avisos.
 
+## Comprobar mi correo
+
+`/comprobar/` es una página estática. Su script envía el correo por POST a `src/pages/api/comprobar.ts`, que valida que sea una dirección completa y consulta `GET /api/metadata/email/<correo>` de [Have I Been Ransomed?](https://haveibeenransom.com/howapi) desde el Worker. `src/data/comprobar.ts` se queda solo con el título, el dominio, la fecha, el país y el grupo, y descarta los enlaces `.onion` y los identificadores. La respuesta no se guarda en caché.
+
+El token va en el secreto `HIBR_TOKEN` del Worker. Nunca en el repositorio, en `config.local.json` ni en el navegador. Sin él, la API responde 503 y la página dice que el buscador no está disponible, así que el resto de la web funciona igual. Para probarlo en local, ponlo en `.dev.vars` (excluido de Git). Cada IP puede hacer 5 comprobaciones por minuto (`LIMITE_COMPROBAR`). El token tiene además una cuota diaria: si se agota, la página pide que se vuelva a intentar más tarde.
+
 ## Añadir un incidente
 
 1. Contrasta el aviso con información pública. Si la entidad solo ha avisado por correo a sus clientes, basta con el texto de ese correo. No copies el mensaje recibido, datos de víctimas ni identificadores de informantes.

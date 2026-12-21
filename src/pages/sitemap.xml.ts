@@ -22,7 +22,7 @@ export const GET: APIRoute = ({ site }) => {
   const ultima = reciente(brechas)
   const paths: [string, string?][] = [
     ['/', ultima],
-    ...['/avisar/', '/criterios/', '/estadisticas/', '/manifiesto/', '/mis-empresas/'].map(
+    ...['/avisar/', '/comprobar/', '/criterios/', '/estadisticas/', '/manifiesto/', '/mis-empresas/'].map(
       (path): [string] => [path],
     ),
     ...['/plazos/', '/proveedores/', '/sanciones/'].map((path): [string, string] => [path, ultima]),

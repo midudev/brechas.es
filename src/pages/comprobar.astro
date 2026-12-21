@@ -1,0 +1,89 @@
+---
+import Layout from '../components/Layout.astro'
+import '../styles/articulo.css'
+import '../styles/registros.css'
+import '../styles/comprobar.css'
+import Icon from '../components/Icon.astro'
+
+export const prerender = true
+---
+
+<Layout
+  title="¿Está tu correo en una brecha?"
+  description="Comprueba si tu correo aparece en filtraciones, publicaciones de ransomware o brechas conocidas. Solo verás qué fuente, cuándo y de dónde, nunca los datos filtrados."
+>
+  <article>
+    <h1>¿Está tu correo en una brecha?</h1>
+    <p>
+      Escribe tu correo y te diremos en qué filtraciones conocidas aparece: brechas de bases de datos y
+      publicaciones de grupos de ransomware. Verás qué fuente, cuándo y de qué país. Nunca los datos
+      filtrados.
+    </p>
+    <p class="local">
+      <Icon name="risk" />
+      <span>
+        <strong>Tu correo no se guarda en brechas.es.</strong> Para comprobarlo se envía a{' '}
+        <a href="https://haveibeenransom.com/" rel="noopener">Have I Been Ransomed?</a>, el buscador que
+        hace la consulta. <a href="/criterios/#comprobar">Cómo funciona</a>.
+      </span>
+    </p>
+    <form id="comprobar" method="post" autocomplete="off" novalidate>
+      <div class="carta">
+        <label for="correo">Tu correo</label>
+        <div class="linea">
+          <input
+            id="correo"
+            type="email"
+            inputmode="email"
+            required
+            maxlength="254"
+            placeholder="nombre@ejemplo.es"
+            autocapitalize="off"
+            spellcheck="false"
+            enterkeyhint="search"
+            aria-describedby="estado"
+          />
+          <button type="submit" disabled>
+            <span>Comprobar</span>
+            <span class="enviando">Buscando…</span>
+            <Icon name="arrow" size={18} />
+          </button>
+        </div>
+      </div>
+      <noscript>
+        <p class="aviso">La comprobación necesita JavaScript.</p>
+      </noscript>
+      <p role="status" id="estado" class="aclaracion"></p>
+    </form>
+    <section id="limpio" class="carta resultado" tabindex="-1" aria-labelledby="limpio-titulo" hidden>
+      <h2 id="limpio-titulo">No aparece en ninguna fuente</h2>
+      <p>
+        No hemos encontrado <strong id="limpio-correo"></strong> en las filtraciones indexadas. No es una
+        garantía: hay brechas que nunca se publican. Sigue las <a href="/guias/">guías</a> para proteger
+        tus cuentas.
+      </p>
+    </section>
+    <section id="encontrado" class="resultado" tabindex="-1" aria-labelledby="encontrado-titulo" hidden>
+      <h2 id="encontrado-titulo"></h2>
+      <p class="aclaracion">
+        Cada fuente es una filtración publicada en la que aparece tu correo. No sabemos qué otros datos
+        tuyos incluye: pregunta a la entidad y cambia la contraseña de esa cuenta y de las que la
+        repitan.
+      </p>
+      <ol id="fuentes" class="filas"></ol>
+      <p id="mas" class="pie" hidden></p>
+      <ul class="pasos">
+        <li><a href="/guias/contrasena/">Qué hacer si se filtró tu contraseña</a></li>
+        <li><a href="/guias/contacto/">Cómo detectar un fraude con tus datos de contacto</a></li>
+        <li><a href="/mis-empresas/">Mira las brechas de las empresas de las que eres cliente</a></li>
+      </ul>
+    </section>
+    <p class="note">
+      Los resultados vienen de <a href="https://haveibeenransom.com/" rel="noopener">Have I Been
+      Ransomed?</a>, de DarkEye, que indexa brechas y publicaciones de ransomware de todo el mundo. No
+      forman parte del <a href="/brechas/">registro</a> de brechas.es, que solo recoge casos contrastados
+      en España.
+    </p>
+  </article>
+  <script src="../comprobar.ts"></script>
+</Layout>

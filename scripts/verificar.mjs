@@ -156,6 +156,7 @@ if (host) {
     '/guias/',
     ...datos.map((dato) => datosConGuia[dato].ruta),
     '/mis-empresas/',
+    '/comprobar/',
     '/plazos/',
     '/proveedores/',
     '/sanciones/',

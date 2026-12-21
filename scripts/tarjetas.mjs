@@ -250,6 +250,7 @@ export async function tarjetas({ dir }) {
     resumen('/guias/', 'Qué hacer si se han filtrado tus datos', 'Guías paso a paso'),
     ...datos.map((dato) => resumen(datosConGuia[dato].ruta, guias[dato].titulo, 'Guía paso a paso')),
     resumen('/mis-empresas/', 'Qué datos tuyos pueden circular', 'La lista no sale de tu navegador'),
+    resumen('/comprobar/', '¿Está tu correo en una brecha?', 'Solo metadatos, nunca los datos'),
     resumen('/plazos/', 'Cuánto tardan las empresas en avisar', 'Del incidente al aviso, en días'),
     resumen(
       '/proveedores/',

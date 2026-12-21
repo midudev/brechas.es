@@ -10,6 +10,7 @@ Registro público de brechas de seguridad y exposición de datos personales en E
 
 - **Registro:** brechas y empresas con buscador y filtros por año y riesgo. Los [criterios](https://brechas.es/criterios/) explican cómo se verifican los casos.
 - **Estadísticas:** los informes mensuales de la Agencia Española de Protección de Datos (AEPD), con descarga en CSV y JSON.
+- **Comprobar mi correo:** dice en qué filtraciones conocidas aparece un correo, con metadatos de [Have I Been Ransomed?](https://haveibeenransom.com/) y sin mostrar los datos filtrados.
 - **Avisos privados:** un formulario que cifra el mensaje en el navegador y funciona sin nombre ni correo.
 
 ## MCP

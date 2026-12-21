@@ -16,6 +16,7 @@ export default defineConfig({
       AVISOS: bindings.kv({ id: config.namespace }),
       LIMITE: bindings.rateLimit({ namespace: '914327', simple: { limit: 5, period: 60 } }),
       LIMITE_MCP: bindings.rateLimit({ namespace: '914328', simple: { limit: 30, period: 60 } }),
+      LIMITE_COMPROBAR: bindings.rateLimit({ namespace: '914329', simple: { limit: 5, period: 60 } }),
     },
   },
 })

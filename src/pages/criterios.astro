@@ -163,6 +163,20 @@ import { autor } from '../data/autor'
     <p>
       El correo para preguntar a una empresa se abre en tu programa de correo. No pasa por nosotros.
     </p>
+    <h2 id="comprobar">Cómo comprobamos tu correo</h2>
+    <p>
+      En <a href="/comprobar/">Comprobar mi correo</a>, tu navegador envía el correo a nuestro servidor en
+      el cuerpo de la petición, nunca en la dirección. El servidor lo reenvía a
+      <a href="https://haveibeenransom.com/" rel="noopener">Have I Been Ransomed?</a>, de DarkEye, con
+      una clave que no sale del servidor, y te devuelve la respuesta. No lo guardamos, no lo apuntamos en
+      registros y la respuesta no se guarda en ninguna caché. Lo que Have I Been Ransomed? haga con la
+      consulta se rige por sus <a href="https://haveibeenransom.com/legal" rel="noopener">condiciones</a>.
+    </p>
+    <p>
+      Solo pedimos metadatos: el título de la fuente, el dominio de la entidad, el día en que se publicó,
+      el país y, si lo hay, el grupo de ransomware. Nunca recibimos los registros filtrados ni enlazamos
+      las webs donde se publican. Cada IP puede hacer cinco comprobaciones por minuto.
+    </p>
     <h2 id="privacidad">Privacidad de los avisos</h2>
     <p>
       En las listas, el buscador filtra el registro en tu navegador. Si buscas desde la portada o abres

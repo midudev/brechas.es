@@ -1,0 +1,155 @@
+/* ¿Está tu correo en una brecha? Sigue la carta de /avisar/. */
+article .local {
+  font-family: var(--sans);
+  letter-spacing: -0.015em;
+}
+#comprobar {
+  margin: 30px 0 0;
+}
+#comprobar .carta,
+.resultado.carta {
+  padding: 18px 26px 22px;
+  background: #fffefa;
+  border: 1px solid #dedbd4;
+  border-radius: 12px;
+  box-shadow:
+    0 2px 3px #211d1305,
+    0 8px 26px #211d1306;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+#comprobar .carta:has(input:focus) {
+  border-color: #787570;
+  box-shadow: 0 0 0 3px #19191b0a;
+}
+#comprobar label {
+  display: block;
+  font: 500 25px/1.2 var(--serif);
+  letter-spacing: -0.04em;
+  cursor: text;
+}
+#comprobar .linea {
+  display: flex;
+  align-items: end;
+  gap: 16px;
+  margin-top: 12px;
+}
+#comprobar input {
+  flex: 1;
+  min-width: 0;
+  height: 47px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid #e6e3dd;
+  border-radius: 0;
+  outline: none;
+  background: none;
+  color: var(--ink);
+  caret-color: var(--red);
+  font: 400 20px/1 var(--serif);
+}
+#comprobar input::placeholder {
+  color: #716c65;
+  opacity: 1;
+}
+#comprobar button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex: none;
+  padding: 0 20px 0 23px;
+  min-height: 47px;
+  background: var(--ink);
+  color: white;
+  font-weight: 520;
+  font-size: 14px;
+  border-radius: 50px;
+  transition: background 0.18s;
+}
+#comprobar button svg {
+  transition: transform 0.18s;
+}
+#comprobar button:hover:not(:disabled),
+#comprobar button:focus-visible {
+  background: var(--red);
+}
+#comprobar button:hover:not(:disabled) svg {
+  transform: translateX(2px);
+}
+#comprobar button:disabled {
+  background: #686766;
+  cursor: default;
+}
+#comprobar button[aria-busy] {
+  cursor: wait;
+}
+#comprobar button:not([aria-busy]) .enviando,
+#comprobar button[aria-busy] span:first-of-type,
+#comprobar button[aria-busy] svg {
+  display: none;
+}
+#estado {
+  min-height: 1.55em;
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.resultado {
+  margin-top: 28px;
+  scroll-margin-block: 20px;
+}
+.resultado:focus {
+  outline: none;
+}
+.resultado.carta h2 {
+  margin: 4px 0 8px;
+  color: #20734d;
+}
+.resultado.carta p {
+  color: #55534f;
+  text-wrap: pretty;
+}
+#encontrado h2 {
+  margin-bottom: 8px;
+  color: var(--red);
+}
+#encontrado .aclaracion {
+  font: 400 15px/1.55 var(--sans);
+  color: var(--muted);
+}
+#fuentes {
+  font-family: var(--sans);
+}
+#fuentes > li {
+  margin: 0;
+}
+#fuentes .punto {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fff0eb;
+  border: 1px dashed #d9382d;
+  box-shadow: inset 0 0 0 4px #fff0eb, inset 0 0 0 11px #ea8177;
+}
+#fuentes .valor {
+  font-size: 14px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+#mas {
+  margin-top: 12px;
+  font: 400 13px/1.5 var(--sans);
+  color: var(--muted);
+}
+.pasos {
+  margin-top: 22px;
+  font: 400 15px/1.55 var(--sans);
+}
+@media (max-width: 560px) {
+  #comprobar .linea {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

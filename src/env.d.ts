@@ -4,6 +4,9 @@ declare module 'cloudflare:workers' {
     AVISOS: import('@cloudflare/workers-types').KVNamespace
     LIMITE: import('@cloudflare/workers-types').RateLimit
     LIMITE_MCP: import('@cloudflare/workers-types').RateLimit
+    LIMITE_COMPROBAR: import('@cloudflare/workers-types').RateLimit
+    /** Token de la API de Have I Been Ransomed? Es un secreto del Worker: sin él, /comprobar/ no consulta. */
+    HIBR_TOKEN?: string
   }
   export const waitUntil: (tarea: Promise<unknown>) => void
 }
