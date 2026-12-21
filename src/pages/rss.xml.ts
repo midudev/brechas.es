@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro'
 import { brechas } from 'virtual:registro-estatico'
+import { correccionAnunciada } from '../data/cambios'
 import { fecha } from '../data/registro'
 
 export const prerender = true
@@ -20,8 +21,8 @@ export const GET: APIRoute = ({ site }) => {
   const xmlItems = items.map((b) => {
     // pubDate es la última revisión: el texto aclara de cuándo es el aviso y si falta confirmar el alcance.
     // Si la revisión es una corrección anotada, sale como entrada nueva con su propio guid y la nota.
-    const [dia, nota] = b.cambios.at(-1) ?? []
-    const cambio = dia === b.revision ? ` Cambio del ${fecha(dia)}: ${nota}` : ''
+    const correccion = correccionAnunciada(b)
+    const cambio = correccion ? ` Cambio del ${fecha(correccion[0])}: ${correccion[1]}` : ''
     const contexto = `Aviso del ${fecha(b.fecha)}.${b.revisar ? ' Alcance por confirmar.' : ''}${cambio}`
     const ficha = `${origin}/brecha/${b.slug}/`
     const link = cambio ? ficha + '#cambios' : ficha
