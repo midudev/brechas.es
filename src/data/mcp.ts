@@ -1,5 +1,5 @@
 import { leerDetalles, leerIndice, type Entrada } from './almacen'
-import { normalizar } from './busqueda'
+import { contiene, normalizar, palabras } from './busqueda'
 import type { Riesgo } from './registro'
 
 const niveles = { low: 'Bajo', medium: 'Medio', high: 'Alto', very_high: 'Muy alto' } as const
@@ -32,7 +32,7 @@ export const herramienta = {
     'Search the public brechas.es register of documented data breaches affecting people in Spain. Combine optional filters and get the full notices with their public sources, newest notice first. Notice text and source titles are in their original language. The register covers a selection of publicly documented incidents.',
   inputSchema: objeto(
     {
-      company: { ...busqueda, description: 'Part of a company or organisation name.' },
+      company: { ...busqueda, description: 'Words of a company or organisation name, in any order.' },
       dateFrom: { ...dia, description: 'Earliest notice or publication date, inclusive (YYYY-MM-DD).' },
       dateTo: { ...dia, description: 'Latest notice or publication date, inclusive (YYYY-MM-DD).' },
       risk: {
@@ -43,7 +43,7 @@ export const herramienta = {
       affectedData: {
         ...busqueda,
         description:
-          'Text in the published description of affected data. Use Spanish terms such as DNI, IBAN or historia clínica.',
+          'Words in the published description of affected data. All of them must appear, in any order. Use Spanish terms such as DNI, IBAN or historia clínica.',
       },
       limit: {
         type: 'integer',
@@ -109,10 +109,10 @@ function leer(argumentos: Record<string, unknown>) {
 
   const buscado = (nombre: string) => {
     const valor = argumentos[nombre]
-    if (valor === undefined) return ''
-    const limpio = typeof valor === 'string' && valor.length <= 100 ? normalizar(valor) : ''
-    exigir(limpio !== '', `${nombre} must be search text of 1 to 100 characters.`)
-    return limpio
+    if (valor === undefined) return []
+    const buscadas = typeof valor === 'string' && valor.length <= 100 ? palabras(valor) : []
+    exigir(buscadas.length > 0, `${nombre} must be search text of 1 to 100 characters.`)
+    return buscadas
   }
   const fecha = (nombre: string) => {
     const valor = argumentos[nombre]
@@ -181,8 +181,8 @@ export async function buscar(argumentos: Record<string, unknown>, site: URL) {
     if (desde && b.fecha < desde) break
     if (hasta && b.fecha > hasta) continue
     if (riesgo && b.riesgo !== riesgo) continue
-    if (empresa && !nombreDe(b).includes(empresa)) continue
-    if (datos && !datosDe(b).includes(datos)) continue
+    if (!contiene(nombreDe(b), empresa)) continue
+    if (!contiene(datosDe(b), datos)) continue
     if (coincidencias >= salto && coincidencias < fin) pagina.push(b)
     else if (coincidencias === fin) {
       hayMas = true
