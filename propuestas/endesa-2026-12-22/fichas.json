@@ -1,0 +1,46 @@
+{
+  "fecha_revision": "2026-12-23",
+  "registro": {
+    "url": "https://brechas.es/datos/registro.json",
+    "alcance": "Instantánea pública, no acceso a la D1 de producción ni escritura."
+  },
+  "criterios": "https://github.com/midudev/brechas.es/blob/main/src/pages/criterios.astro",
+  "total_propuestas": 1,
+  "fichas": [
+    {
+      "ficha": {
+        "empresa": "endesa",
+        "nombre": "Endesa",
+        "fecha": "2026-12-22",
+        "riesgo": "Alto",
+        "resumen": "Nombre, DNI y contacto",
+        "titulo": "Datos de clientes de Endesa en un proveedor de firma digital",
+        "datos": "Nombre, apellidos, número de teléfono, correo electrónico y número de DNI. Endesa afirma que los datos bancarios no se han visto comprometidos.",
+        "revisar": null,
+        "hechos": "Endesa Energía supo el 9 de diciembre de 2026 que un proveedor tecnológico había sufrido un ataque externo. Afectó a los sistemas con los que se gestiona la firma digital de contratos por correo electrónico y SMS. Hubo un acceso no autorizado y se extrajeron datos personales de clientes. La compañía no nombra al proveedor ni indica cuándo ocurrió el ataque o cuántas personas están afectadas. Afirma que su propia infraestructura no se ha visto comprometida.",
+        "respuesta": "Endesa desactivó los servicios de firma digital afectados y notificó el incidente a la AEPD. Entre las medidas figura reconstruir esos servicios en una infraestructura nueva, con accesos más protegidos. Dice que no le consta un uso fraudulento de los datos.",
+        "consejo": "Desconfía de llamadas, correos o SMS sobre tu contrato, aunque citen tu DNI. No facilites contraseñas ni códigos de verificación. Para preguntar por tus datos, escribe a contactodpo@endesa.es.",
+        "revision": "2026-12-23",
+        "fuentes": [
+          [
+            "Endesa · Comunicado a los clientes",
+            "https://www.endesa.com/es/incidencia"
+          ]
+        ],
+        "ibex35": "Endesa",
+        "gran_empresa": 1,
+        "publica": null,
+        "participacion_publica": null,
+        "expuestos": "dni,contacto",
+        "incidente": null,
+        "deteccion": "2026-12-09",
+        "aviso": null,
+        "origen": null,
+        "proveedor_anonimo": 1
+      },
+      "sector": "Energía",
+      "nota_editorial": "La fecha sale del título de la página del comunicado («Comunicado seguridad 22122026 es»); el texto no lleva fecha. Es un incidente distinto del publicado el 12 de enero de 2026, que afectó a la plataforma comercial. La empresa y su icono ya están en el registro. El comunicado da contactodpo@endesa.es como contacto de protección de datos y la página de Endesa en el registro usa dpoc@endesa.es: conviene revisar `privacidad`.",
+      "decision": "incorporar"
+    }
+  ]
+}
