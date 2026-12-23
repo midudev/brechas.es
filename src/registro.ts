@@ -1,5 +1,5 @@
 // Shell mínimo de /brechas/ y /empresas/ (~1 KB): el motor de búsqueda y el índice JSON
-// solo se descargan si el visitante enfoca el buscador o interactúa con filtros, pestañas u orden.
+// solo se descargan si el visitante enfoca el buscador o interactúa con filtros, pestañas, orden o páginas.
 const buscador = document.querySelector<HTMLFormElement>('#buscador')!
 const campo = <T extends HTMLElement>(id: string) => buscador.querySelector<T>('#' + id)!
 const buscar = campo<HTMLInputElement>('buscar')
@@ -164,7 +164,14 @@ panel.addEventListener('keydown', (event) => {
   cabecera.addEventListener('pointercancel', soltar)
 }
 
-// Cambiar de pestaña (Brechas ↔ Empresas) u orden (por fecha o por riesgo) en cliente sin tocar el Worker.
+const irAlTitulo = (behavior: ScrollBehavior) => {
+  const titulo = document.getElementById('titulo')!
+  titulo.scrollIntoView({ behavior, block: 'start' })
+  titulo.tabIndex = -1
+  titulo.focus({ preventScroll: true })
+}
+
+// Cambiar de pestaña (Brechas ↔ Empresas), orden o página en cliente sin tocar el Worker.
 document.addEventListener('click', (event) => {
   if (
     event.defaultPrevented ||
@@ -176,11 +183,19 @@ document.addEventListener('click', (event) => {
   )
     return
   if (!(event.target instanceof Element)) return
-  const enlace = event.target.closest<HTMLAnchorElement>('#vistas a, .orden')
+  const enlace = event.target.closest<HTMLAnchorElement>('#vistas a, .orden, .paginador a')
   if (!enlace) return
   event.preventDefault()
+  const paginando = !!enlace.closest('.paginador')
+  const columna = [...document.querySelectorAll('.orden')].indexOf(enlace)
   usar(
-    (m) => m.navegarEnlace(enlace.href),
+    async (m) => {
+      await m.navegarEnlace(enlace.href)
+      if (paginando) irAlTitulo('auto')
+      // La lista se reescribe entera: el foco vuelve a la misma columna, cuya etiqueta dice el nuevo orden.
+      else if (columna >= 0)
+        document.querySelectorAll<HTMLElement>('.orden')[columna]?.focus({ preventScroll: true })
+    },
     () => location.assign(enlace.href),
   )
 })
@@ -222,11 +237,8 @@ if (boton && ancla) {
     { rootMargin: '200% 0px 0px 0px' },
   ).observe(ancla)
   boton.addEventListener('click', () => {
-    const titulo = document.getElementById('titulo')!
     const suave = !matchMedia('(prefers-reduced-motion: reduce)').matches
-    titulo.scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: 'start' })
-    titulo.tabIndex = -1
-    titulo.focus({ preventScroll: true })
+    irAlTitulo(suave ? 'smooth' : 'auto')
   })
 }
 

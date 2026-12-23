@@ -384,6 +384,36 @@ input[type='checkbox'] {
 .asc .ic {
   transform: rotate(180deg);
 }
+.paginador,
+.paginador ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.paginador {
+  margin-top: 28px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.paginador ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.paginador a {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px;
+  text-decoration: none;
+}
+.paginador [aria-current] {
+  font-weight: 580;
+  box-shadow: inset 0 -2px var(--ink);
+}
 .ayuda {
   position: relative;
   flex-shrink: 0;
@@ -852,7 +882,8 @@ input[type='checkbox'] {
   /* Sin columnas, la cabecera solo sirve para ordenar. */
   #brechas .head {
     display: flex;
-    gap: 20px;
+    flex-wrap: wrap;
+    gap: 0 14px;
     min-height: 48px;
     padding: 0;
   }
@@ -916,6 +947,9 @@ input[type='checkbox'] {
   #empresas .grid > :nth-child(3) {
     text-align: center;
     font-size: 12px;
+  }
+  #empresas .head > .orden:not(:first-child) {
+    justify-self: center;
   }
   .row strong {
     font-size: 16px;

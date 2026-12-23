@@ -1,8 +1,8 @@
 ---
 import '../styles/graves.css'
-import Etiquetas from './Etiquetas.astro'
 import Logo from './Logo.astro'
 import Riesgo from './Riesgo.astro'
+import { etiquetas } from '../data/distintivos'
 import { fecha, graves, slug, type Resumen } from '../data/registro'
 
 interface Props {
@@ -21,7 +21,7 @@ const { brechas } = Astro.props
             <Logo id={b.empresa} size={24} fetchpriority="low" />
             <span>
               {b.nombre}{' '}
-              <Etiquetas porConfirmar={!!b.revisar} iconos sprite />
+              <Fragment set:html={etiquetas({ nombre: b.nombre }, !!b.revisar)} />
             </span>
           </strong>
           <span class="expuesto">

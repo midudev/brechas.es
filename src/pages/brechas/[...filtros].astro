@@ -1,16 +1,18 @@
 ---
 import Listado from '../../components/Listado.astro'
-import { existeSector } from '../../data/consultas'
-import { esCanonica, leer, ruta } from '../../data/filtros'
-import { renderParcial } from '../../data/parcial'
+import { contarFilas, existeSector } from '../../data/consultas'
+import { esCanonica, leer, paginasDe, ruta } from '../../data/filtros'
 
 export const prerender = false
 
-const filtros = leer(Astro.params.filtros, Astro.url.searchParams)
+const filtros = leer('brechas', Astro.params.filtros, Astro.url.searchParams)
 if (!filtros || !(await existeSector(filtros.sector))) return new Response(null, { status: 404 })
 if (!esCanonica(Astro.url, 'brechas', filtros)) return Astro.redirect(ruta('brechas', filtros), 301)
-if (Astro.request.headers.get('X-Parcial') === '1')
-  return renderParcial('brechas', filtros, Astro.url, Astro.site!)
+if (filtros.pagina) {
+  // Al quitarse fichas o cambiar los filtros, una página puede dejar de existir.
+  const ultima = paginasDe('brechas', await contarFilas('brechas', filtros))
+  if (filtros.pagina > ultima) return Astro.redirect(ruta('brechas', { ...filtros, pagina: ultima }), 302)
+}
 ---
 
 <Listado vista="brechas" {filtros} />

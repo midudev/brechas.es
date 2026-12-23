@@ -30,13 +30,15 @@ La portada, las listas, las fichas, el formulario, el RSS y el sitemap se genera
 
 El HTML se guarda por versión de los datos y por despliegue: la portada, un día, y el resto, una semana.
 
-Al buscar o filtrar, `src/registro.ts` pide la misma URL con la cabecera `X-Parcial` y `src/data/parcial.ts` devuelve solo la lista. Ese archivo repite el marcado de `Listado.astro`, `Filas.astro` y `Etiquetas.astro`: si cambias uno, cambia el otro. El mensaje de las búsquedas sin resultados sale siempre de `src/data/sin-resultados.ts`.
+Al buscar, filtrar, ordenar o cambiar de página, `src/registro.ts` carga `src/registro-motor.ts`, que pinta la lista en el navegador a partir de `/datos/registro.json`. El Worker y el navegador comparten el marcado: `src/data/tabla.ts` ordena, pagina y pinta cualquier tabla, y `src/data/columnas-registro.ts` declara las columnas de las dos listas y `src/data/lista.ts` las monta con los filtros de la URL. Los iconos de las filas y su leyenda salen de `src/data/distintivos.ts`. El mensaje de las búsquedas sin resultados sale siempre de `src/data/sin-resultados.ts`.
+
+Para que una columna se pueda ordenar, dale `orden` en `src/data/columnas-registro.ts`: cómo se comparan dos filas, el sentido de la primera pulsación y el valor de `?orden=` en cada sentido, que no puede repetirse en la tabla. Vacío es el orden en el que ya llegan las filas. La cabecera, las direcciones y la caché salen de ahí. Si la columna es nueva, añade también su ancho en `src/styles/registro.css` y, si el dato no llega aún a las listas, en `src/data/almacen.ts`, en `registroCliente` (`astro.config.mjs`) y en `src/registro-motor.ts`. Las páginas estáticas no pueden leer `?orden=` al generarse: para usar ahí una tabla ordenable hay que servirla desde el Worker u ordenarla en el navegador.
 
 Si el RSS o el sitemap no han cambiado, el Worker responde 304. Las páginas no lo aprovechan en producción, porque Bot Fight Mode modifica su HTML y Cloudflare les quita la cabecera `ETag`. Las búsquedas solo se guardan un minuto en el navegador de quien las hace.
 
 En Chrome de escritorio, `public/precarga.json` prepara la página siguiente al pulsar un enlace. En el móvil no se usa, porque cada toque para desplazarse pediría una ficha. Speed Brain está desactivado en Cloudflare porque responde 503 a todas las precargas de las páginas de un Worker.
 
-Cada combinación de filtros tiene su propia URL, como `/brechas/2026/riesgo-alto/reiteradas/` o `/empresas/2025/?q=dni`. `src/data/filtros.ts` las genera y las interpreta. El orden va aparte, en `?orden=` (`antiguas`, `mayor-riesgo` o `menor-riesgo`), y no cambia la URL canónica. Las búsquedas y las listas vacías no se indexan.
+Cada combinación de filtros tiene su propia URL, como `/brechas/2026/riesgo-alto/reiteradas/` o `/empresas/2025/?q=dni`. `src/data/filtros.ts` las genera y las interpreta. El orden va aparte, en `?orden=`, y no cambia la URL canónica. Las listas tienen 100 filas por página: la segunda es `?pagina=2`, con su propia URL canónica si no hay otro orden. Una página que no existe redirige a la última. Las búsquedas y las listas vacías no se indexan.
 
 Para comprobar el sitemap, las URL canónicas, las descripciones y los datos estructurados, usa `bun run verificar` con la URL del sitio como argumento.
 

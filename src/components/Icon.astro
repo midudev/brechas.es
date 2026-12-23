@@ -4,19 +4,13 @@ import { iconosCss, icons, type IconName, type SvgIconName } from '../data/icono
 interface Props {
   name: IconName
   size?: number
-  /** Usa el símbolo del sprite SVG de la página en lugar de repetir el trazado. */
-  sprite?: boolean
 }
-const { name, size = 18, sprite } = Astro.props
+const { name, size = 18 } = Astro.props
 const esCss = iconosCss.has(name)
 ---
 
 {esCss ? (
   <span class:list={['ic', 'ic-' + name, size !== 18 && 'ic-' + size]} aria-hidden="true" />
-) : sprite ? (
-  <svg aria-hidden="true" width={size} height={size}>
-    <use href={'#i-' + name} />
-  </svg>
 ) : (
   <svg
     aria-hidden="true"

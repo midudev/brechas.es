@@ -1,7 +1,8 @@
 import { defineMiddleware } from 'astro:middleware'
 import { waitUntil } from 'cloudflare:workers'
 import { version } from './data/almacen'
-import { ordenDe } from './data/filtros'
+import { ordenDe, vistaDe } from './data/filtros'
+import { paginaValida } from './data/tabla'
 import { origenTurnstile } from './data/turnstile'
 import serif from './fonts/RegistroSerif.woff2?url'
 import sans from './fonts/RegistroSans.woff2?url'
@@ -95,21 +96,11 @@ async function guardarRam(clave: string, respuesta: Response, ttlMs: number, tip
 }
 
 // Lo que cambia con cada visita se añade después de la caché.
-function entregar(
-  respuesta: Response,
-  request: Request,
-  { pathname }: URL,
-  parcial: boolean,
-  esHead: boolean,
-) {
+function entregar(respuesta: Response, request: Request, { pathname }: URL, esHead: boolean) {
   const { headers } = respuesta
-  if (parcial) {
-    headers.set('Vary', 'X-Parcial')
-    return esHead ? new Response(null, { status: respuesta.status, headers }) : respuesta
-  }
   const csp = headers.get('Content-Security-Policy')
   if (csp) {
-    headers.set('Vary', esListado(pathname) ? 'Sec-CH-UA-Mobile, X-Parcial' : 'Sec-CH-UA-Mobile')
+    headers.set('Vary', 'Sec-CH-UA-Mobile')
     // Early Hints (103): Cloudflare empieza a enviar fuentes y CSS antes del primer byte de HTML.
     if (respuesta.status === 200)
       headers.set('Link', hintsPorTipo.get(tipoRuta(pathname)) ?? enlaceFuentes)
@@ -171,7 +162,7 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
   const lista = esListado(url.pathname)
   // Solo los listados admiten ?q=: evita que ?q= en otras páginas sirva para saltarse la caché.
   const busqueda = lista && url.searchParams.has('q')
-  const parcial = lista && request.headers.get('X-Parcial') === '1'
+  const pagina = lista ? paginaValida(url.searchParams.get('pagina')) : undefined
   const esAviso = url.pathname === '/avisar/'
   const esPortada = url.pathname === '/'
   const redirigeFiltro =
@@ -179,7 +170,8 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
     (url.searchParams.has('anio') ||
       url.searchParams.has('riesgo') ||
       url.searchParams.has('sector') ||
-      url.searchParams.has('reiteradas'))
+      url.searchParams.has('reiteradas') ||
+      (url.searchParams.has('pagina') && !pagina))
   const cacheable = esLectura && !busqueda && !redirigeFiltro
 
   const cache = (caches as unknown as { default: Cache }).default
@@ -195,11 +187,10 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
       : undefined
   const etag = versionClave ? `W/"${versionClave.replaceAll(' ', '-')}"` : undefined
 
-  if (!parcial && !esAviso && etag && request.headers.get('If-None-Match')?.includes(etag)) {
-    const vary = lista ? 'Sec-CH-UA-Mobile, X-Parcial' : 'Sec-CH-UA-Mobile'
+  if (!esAviso && etag && request.headers.get('If-None-Match')?.includes(etag)) {
     return new Response(null, {
       status: 304,
-      headers: { ETag: etag, 'Cache-Control': publica, Vary: vary },
+      headers: { ETag: etag, 'Cache-Control': publica, Vary: 'Sec-CH-UA-Mobile' },
     })
   }
 
@@ -208,15 +199,15 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
     // Solo cuentan los parámetros que cambian la página (los filtros redirigen).
     clave = new URL(url)
     clave.search = ''
-    const orden = lista && ordenDe(url.searchParams.get('orden'))
+    const orden = lista && ordenDe(vistaDe(url.pathname), url.searchParams.get('orden'))
     if (orden) clave.searchParams.set('orden', orden)
-    if (parcial) clave.searchParams.set('_parcial', '1')
+    if (pagina) clave.searchParams.set('pagina', String(pagina))
     clave.searchParams.set('_version', etag)
 
     const enRam = leerRam(clave.href)
     if (enRam) {
       enRam.headers.set('Cache-Control', publica)
-      return entregar(enRam, request, url, parcial, esHead)
+      return entregar(enRam, request, url, esHead)
     }
     const guardada = await cache.match(clave)
     if (guardada) {
@@ -233,7 +224,7 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
         )
       }
       respuesta.headers.set('Cache-Control', publica)
-      return entregar(respuesta, request, url, parcial, esHead)
+      return entregar(respuesta, request, url, esHead)
     }
   }
 
@@ -241,7 +232,7 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
   const html = original.headers.get('Content-Type')?.startsWith('text/html')
   const respuesta = new Response(original.body, original)
   for (const [nombre, valor] of Object.entries(cabeceras)) respuesta.headers.set(nombre, valor)
-  if (html && !parcial) {
+  if (html) {
     respuesta.headers.set(
       'Content-Security-Policy',
       usaTransiciones(url.pathname) && respuesta.status === 200 ? cspConTransiciones : cspBase,
@@ -253,7 +244,7 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
     respuesta.headers.set('Cache-Control', 'private, max-age=60')
   } else if (esLectura && clave && etag) {
     if (respuesta.status === 200) {
-      if (!parcial && !esAviso) respuesta.headers.set('ETag', etag)
+      if (!esAviso) respuesta.headers.set('ETag', etag)
       if (!esHead) {
         // Solo la portada depende del día; las demás páginas siguen válidas hasta el próximo despliegue o migración.
         respuesta.headers.set(
@@ -277,5 +268,5 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
       respuesta.headers.set('Cache-Control', 'public, max-age=60, s-maxage=300')
     }
   }
-  return entregar(respuesta, request, url, parcial, esHead)
+  return entregar(respuesta, request, url, esHead)
 })

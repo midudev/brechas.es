@@ -3,15 +3,11 @@ import '../styles/registro.css'
 import '../styles/etiquetas-iconos.css'
 import AyudaRiesgo from './AyudaRiesgo.astro'
 import Buscador from './Buscador.astro'
-import Etiquetas from './Etiquetas.astro'
-import Filas from './Filas.astro'
 import Icon from './Icon.astro'
-import Leyenda from './Leyenda.astro'
 import Layout from './Layout.astro'
-import Logo from './Logo.astro'
 import * as datos from '../data/consultas'
-import { describir, ruta, type Filtros, type Vista } from '../data/filtros'
-import { fecha, slug } from '../data/registro'
+import { describir, ruta, rutaCanonica, type Filtros, type Vista } from '../data/filtros'
+import { lista } from '../data/lista'
 import { sinResultados } from '../data/sin-resultados'
 
 interface Props {
@@ -27,6 +23,7 @@ const [brechas, anios, sectores] = await Promise.all([
 ])
 const ids = new Set(brechas.map((b) => b.empresa))
 const empresas = porEmpresa ? await datos.empresas(ids) : []
+const { html, enlaces, pagina, paginas } = lista(vista, filtros, brechas, empresas)
 
 const vacio = brechas.length
   ? ''
@@ -51,10 +48,12 @@ const total =
   (brechas.length === 1 ? ' brecha en ' : ' brechas en ') +
   ids.size +
   (ids.size === 1 ? ' empresa' : ' empresas')
+const tituloPagina = titulo + (pagina > 1 ? ', página ' + pagina : '')
 ---
 
 <Layout
-  title={titulo}
+  title={tituloPagina}
+  canonica={rutaCanonica(vista, filtros)}
   imagePath={
     ruta(
       vista,
@@ -65,10 +64,8 @@ const total =
           : { sector: filtros.sector },
     )
   }
-  description={`${titulo}: ${total} en España, con ${porEmpresa ? 'el número de casos y la fecha del último aviso de cada una' : 'los datos afectados, la fecha del aviso y las fuentes de cada caso'}.`}
-  items={
-    porEmpresa ? empresas.map((e) => `/empresa/${e.id}/`) : brechas.map((b) => `/brecha/${slug(b)}/`)
-  }
+  description={`${tituloPagina}: ${total} en España, con ${porEmpresa ? 'el número de casos y la fecha del último aviso de cada una' : 'los datos afectados, la fecha del aviso y las fuentes de cada caso'}.`}
+  items={enlaces}
   noindex={!!filtros.q || !brechas.length}
   transiciones
   sprite
@@ -82,37 +79,12 @@ const total =
     <h1 id="titulo">{titulo}</h1>
     <Buscador {vista} {anios} {sectores} {filtros} brechas={brechas.length} empresas={ids.size} />
     <div id="resultados">
-      {!brechas.length ? (
-        <Fragment set:html={vacio} />
-      ) : porEmpresa ? (
-        <div id="empresas">
-          <Leyenda {empresas} sprite />
-          <div class="head grid">
-            <span>Empresa</span>
-            <span>Brechas</span>
-            <span>Último aviso</span>
-          </div>
-          {empresas.map((e, i) => (
-            <a class="row grid" href={`/empresa/${e.id}/`}>
-              <strong>
-                <Logo id={e.id} size={28} loading={i < 6 ? 'eager' : 'lazy'} fetchpriority="low" />
-                <span class="nombre">
-                  {e.nombre}{' '}
-                  <Etiquetas empresa={e} iconos sprite />
-                </span>
-              </strong>
-              <span>{e.brechas}</span>
-              <time datetime={e.ultima}>{fecha(e.ultima, true)}</time>
-            </a>
-          ))}
-        </div>
-      ) : (
-        <Filas {brechas} {filtros} />
-      )}
+      <Fragment set:html={brechas.length ? html : vacio} />
     </div>
     <AyudaRiesgo />
     <p class="sr" aria-live="polite" id="total">
       {total}
+      {paginas > 1 && `. Página ${pagina} de ${paginas}`}
     </p>
     <p class="note">
       Estos son los casos que tenemos documentados. No podemos garantizar que sean todos los que existen.

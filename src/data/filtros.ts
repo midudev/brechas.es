@@ -1,9 +1,6 @@
+import { tablaBrechas, tablaEmpresas } from './columnas-registro.ts'
 import { riesgos, type Riesgo } from './registro.ts'
-
-const ordenes = ['antiguas', 'mayor-riesgo', 'menor-riesgo'] as const
-/** Orden de la lista de brechas. Sin valor, de la más reciente a la más antigua. */
-export type Orden = (typeof ordenes)[number]
-export const ordenDe = (valor?: string | null) => ordenes.find((orden) => orden === valor)
+import { contarPaginas, ordenValido, paginaValida } from './tabla.ts'
 
 /** Cada combinación de filtros tiene una única URL: /brechas/2026/riesgo-alto/sector-salud/reiteradas/?q=dni */
 export interface Filtros {
@@ -13,9 +10,17 @@ export interface Filtros {
   sector?: string
   reiteradas?: boolean
   q?: string
-  orden?: Orden
+  /** Sin valor, el orden por defecto de la vista. */
+  orden?: string
+  /** Sin valor, la primera. */
+  pagina?: number
 }
 export type Vista = 'brechas' | 'empresas'
+export const vistaDe = (pathname: string): Vista =>
+  pathname.startsWith('/empresas/') ? 'empresas' : 'brechas'
+
+export const ordenDe = (vista: Vista, valor?: string | null) =>
+  vista === 'empresas' ? ordenValido(tablaEmpresas, valor) : ordenValido(tablaBrechas, valor)
 
 export const clave = (riesgo: Riesgo) => riesgo.toLowerCase().replace(' ', '-')
 /** El sector tal como va en la URL: sin tildes, espacios ni mayúsculas. */
@@ -30,7 +35,10 @@ const esSector = (valor?: string | null) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(va
 const riesgoDe = (valor?: string | null) => riesgos.find((r) => clave(r) === valor)
 const esAnio = (valor?: string | null) => /^20\d\d$/.test(valor ?? '')
 
-export function ruta(vista: Vista, { anio, riesgo, sector, reiteradas, q, orden }: Filtros = {}) {
+export function ruta(
+  vista: Vista,
+  { anio, riesgo, sector, reiteradas, q, orden, pagina }: Filtros = {},
+) {
   const partes = [
     vista,
     anio,
@@ -41,14 +49,28 @@ export function ruta(vista: Vista, { anio, riesgo, sector, reiteradas, q, orden 
   const query = new URLSearchParams()
   if (q) query.set('q', q)
   if (orden) query.set('orden', orden)
+  if (pagina && pagina > 1) query.set('pagina', String(pagina))
   return '/' + partes.filter(Boolean).join('/') + '/' + (query.size ? '?' + query : '')
 }
 
+/** Enlace de una pestaña: vuelve a la primera página, y cada vista tiene sus propios órdenes. */
+export const rutaPestana = (destino: Vista, actual: Vista, filtros: Filtros) =>
+  ruta(destino, {
+    ...filtros,
+    orden: destino === actual ? filtros.orden : undefined,
+    pagina: undefined,
+  })
+
+/** La URL que se indexa: sin búsqueda ni orden. Cada página del orden por defecto tiene la suya. */
+export const rutaCanonica = (vista: Vista, { q, orden, pagina, ...filtros }: Filtros) =>
+  ruta(vista, { ...filtros, pagina: q || orden ? undefined : pagina })
+
 /** Filtros de una URL. Devuelve null si el camino no existe. */
-export function leer(camino: string | undefined, query: URLSearchParams): Filtros | null {
+export function leer(vista: Vista, camino: string | undefined, query: URLSearchParams): Filtros | null {
   const filtros: Filtros = {
     q: query.get('q')?.trim().slice(0, 100) || undefined,
-    orden: ordenDe(query.get('orden')),
+    orden: ordenDe(vista, query.get('orden')),
+    pagina: paginaValida(query.get('pagina')),
   }
   for (const parte of camino?.split('/').filter(Boolean) ?? []) {
     const riesgo = parte.startsWith('riesgo-') && riesgoDe(parte.slice(7))
@@ -73,37 +95,14 @@ export const esCanonica = (url: URL, vista: Vista, filtros: Filtros) => {
   return (
     url.pathname === (corte < 0 ? destino : destino.slice(0, corte)) &&
     !['anio', 'riesgo', 'sector', 'reiteradas'].some((campo) => url.searchParams.has(campo)) &&
-    url.searchParams.get('q') !== ''
+    url.searchParams.get('q') !== '' &&
+    url.searchParams.has('pagina') === !!filtros.pagina
   )
 }
 
-/** Recibe la lista de la más reciente a la más antigua: con el mismo riesgo se conserva ese orden. */
-export function ordenar<T extends { fecha: string; riesgo: Riesgo }>(brechas: T[], orden?: Orden): T[] {
-  if (!orden) return brechas
-  if (orden === 'antiguas') return [...brechas].reverse()
-  const sentido = orden === 'mayor-riesgo' ? 1 : -1
-  return [...brechas].sort((a, b) => sentido * (riesgos.indexOf(a.riesgo) - riesgos.indexOf(b.riesgo)))
-}
-
-/** Cabecera de la lista de brechas, la misma en las páginas y en el buscador del navegador. */
-export function cabecera(filtros: Filtros) {
-  const { orden } = filtros
-  const porRiesgo = orden === 'mayor-riesgo' || orden === 'menor-riesgo'
-  const enlace = (texto: string, clases: string, siguiente: Orden | undefined, etiqueta: string) =>
-    `<a class="orden${clases}" href="${ruta('brechas', { ...filtros, orden: siguiente }).replaceAll('&', '&amp;')}" aria-label="${etiqueta}">${texto} <span class="ic ic-down ic-14" aria-hidden="true"></span></a>`
-  const fecha = porRiesgo
-    ? enlace('Fecha', '', undefined, 'Ordenar por fecha, más recientes primero')
-    : orden
-      ? enlace('Fecha', ' activo asc', undefined, 'Fecha, más antiguas primero. Cambiar orden')
-      : enlace('Fecha', ' activo', 'antiguas', 'Fecha, más recientes primero. Cambiar orden')
-  const riesgo = !porRiesgo
-    ? enlace('Riesgo', '', 'mayor-riesgo', 'Ordenar por riesgo, de mayor a menor')
-    : orden === 'menor-riesgo'
-      ? enlace('Riesgo', ' activo asc', 'mayor-riesgo', 'Riesgo, de menor a mayor. Cambiar orden')
-      : enlace('Riesgo', ' activo', 'menor-riesgo', 'Riesgo, de mayor a menor. Cambiar orden')
-  // El botón abre AyudaRiesgo.astro, que queda fuera de la lista porque el buscador la reescribe.
-  return `<div class="head grid">${fecha}<span>Empresa</span><span class="data">Datos afectados</span><span class="col-riesgo">${riesgo}<button type="button" class="ayuda" popovertarget="ayuda-riesgo" aria-label="Qué significa el riesgo">?</button></span></div>`
-}
+/** Páginas que ocupa una lista. */
+export const paginasDe = (vista: Vista, total: number) =>
+  contarPaginas(vista === 'empresas' ? tablaEmpresas : tablaBrechas, total)
 
 /** Los nombres de los sectores permiten escribirlos con sus tildes y mayúsculas. */
 export function describir(

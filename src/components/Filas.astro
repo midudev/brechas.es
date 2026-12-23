@@ -1,35 +1,13 @@
 ---
-import Etiquetas from './Etiquetas.astro'
-import Leyenda from './Leyenda.astro'
-import Logo from './Logo.astro'
-import Riesgo from './Riesgo.astro'
-import { cabecera, type Filtros } from '../data/filtros'
-import { fecha, slug, type Resumen } from '../data/registro'
+import { lista } from '../data/lista'
+import type { Resumen } from '../data/registro'
 
 interface Props {
   brechas: Resumen[]
-  filtros?: Filtros
   /** Número de logos con carga prioritaria (0 cuando el listado queda debajo del primer pantallazo). */
   eager?: number
 }
-const { brechas, filtros = {}, eager = 6 } = Astro.props
+const { brechas, eager } = Astro.props
 ---
 
-<div id="brechas">
-  <Leyenda empresas={brechas} sprite />
-  <Fragment set:html={cabecera(filtros)} />
-  {brechas.map((b, i) => (
-    <a class="row grid" href={'/brecha/' + slug(b) + '/'}>
-      <time datetime={b.fecha}>{fecha(b.fecha, true)}</time>
-      <strong>
-        <Logo id={b.empresa} size={28} loading={i < eager ? 'eager' : 'lazy'} fetchpriority="low" />
-        <span class="nombre">
-          {b.nombre}{' '}
-          <Etiquetas empresa={b} porConfirmar={!!b.revisar} iconos sprite />
-        </span>
-      </strong>
-      <span class="data">{b.resumen}</span>
-      <Riesgo nivel={b.riesgo} />
-    </a>
-  ))}
-</div>
+<Fragment set:html={lista('brechas', {}, brechas, [], eager).html} />

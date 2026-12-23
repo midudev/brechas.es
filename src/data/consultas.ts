@@ -1,6 +1,6 @@
 import { completarBrecha, leerDetalles, leerIndice, type Entrada } from './almacen'
 import { contiene, normalizar, palabras } from './busqueda'
-import { claveSector, ordenar, type Filtros } from './filtros'
+import { claveSector, type Filtros, type Vista } from './filtros'
 import { graves, type Brecha, type Empresa, type Resumen } from './registro'
 
 export async function totales() {
@@ -60,30 +60,35 @@ function textoDe(b: Entrada) {
   return texto
 }
 
+/** De la más reciente a la más antigua. El orden y la página los pone la lista. */
 export async function filtrar({
   anio,
   riesgo,
   sector: clave,
   reiteradas,
   q,
-  orden,
 }: Filtros): Promise<Entrada[]> {
   const idx = await leerIndice()
   const buscadas = palabras(q)
   const sector = clave && idx.sectores().find((s) => claveSector(s) === clave)
   if (clave && !sector) return []
   const origen = anio ? (idx.porAnio().get(anio) ?? []) : idx.brechas
-  if (!riesgo && !sector && !reiteradas && !buscadas.length) return ordenar(origen, orden)
+  if (!riesgo && !sector && !reiteradas && !buscadas.length) return origen
 
   const repetidas = reiteradas ? idx.reiteradas() : undefined
-  const resultado = origen.filter(
+  return origen.filter(
     (b) =>
       (!riesgo || b.riesgo === riesgo) &&
       (!sector || idx.entidades.get(b.empresa)!.sector === sector) &&
       (!repetidas || repetidas.has(b.empresa)) &&
       contiene(textoDe(b), buscadas),
   )
-  return ordenar(resultado, orden)
+}
+
+/** Filas que tiene la lista de una vista en todas sus páginas. */
+export async function contarFilas(vista: Vista, filtros: Filtros) {
+  const brechas = await filtrar(filtros)
+  return vista === 'empresas' ? new Set(brechas.map((b) => b.empresa)).size : brechas.length
 }
 
 /** Empresas con su recuento completo, también cuando la lista está filtrada. */

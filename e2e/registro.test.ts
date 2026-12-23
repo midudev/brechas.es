@@ -49,6 +49,37 @@ test('los filtros llevan a su URL canónica', async () => {
   await comoElServidor()
 })
 
+test('cada orden de las dos listas da lo mismo que el servidor', async () => {
+  $('#limpiar').click()
+  await hasta(() => location.pathname === '/brechas/')
+  for (const vista of ['brechas', 'empresas']) {
+    if (vista === 'empresas') {
+      $('#vistas a[href^="/empresas/"]').click()
+      await hasta(() => location.pathname === '/empresas/')
+      expect(location.search).toBe('')
+    }
+    const porDefecto = fichas()
+    const vistos = new Set<string>()
+    const columnas = document.querySelectorAll('#resultados .orden').length
+    expect(columnas).toBe(3)
+    for (let i = 0; i < columnas; i++)
+      // La segunda pulsación invierte el sentido.
+      for (let vez = 0; vez < 2; vez++) {
+        const enlace = document.querySelectorAll<HTMLAnchorElement>('#resultados .orden')[i]
+        const destino = new URL(enlace.href)
+        enlace.click()
+        await hasta(() => location.search === destino.search)
+        await hasta(() => document.querySelectorAll('#resultados .orden')[i].matches('.activo'))
+        expect(fichas().toSorted()).toEqual(porDefecto.toSorted())
+        vistos.add(location.search)
+        await comoElServidor()
+      }
+    expect(vistos.size).toBe(6)
+  }
+  $('#vistas a[href^="/brechas/"]').click()
+  await hasta(() => location.pathname === '/brechas/' && !location.search)
+})
+
 test('sin resultados propone la empresa parecida', async () => {
   $('#limpiar').click()
   escribir($<HTMLInputElement>('#buscar'), 'iberdola')

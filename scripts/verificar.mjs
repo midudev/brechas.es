@@ -12,6 +12,7 @@ import { parecidos } from '../src/data/parecidos.ts'
 import { diasHastaAviso } from '../src/data/plazos.ts'
 import { asuntoSupresion, correo, solicitud, supresion } from '../src/data/pregunta.ts'
 import { graves, original, riesgos, slug } from '../src/data/registro.ts'
+import { porPagina } from '../src/data/columnas-registro.ts'
 import {
   conMarca,
   descripcionBrecha,
@@ -163,8 +164,8 @@ if (host) {
   const listas = new Map([
     ['/', 10],
     ...filtradas.flatMap(([filtros, casos]) => [
-      [ruta('brechas', filtros), casos.length],
-      [ruta('empresas', filtros), new Set(casos.map((b) => b.empresa)).size],
+      [ruta('brechas', filtros), Math.min(porPagina, casos.length)],
+      [ruta('empresas', filtros), Math.min(porPagina, new Set(casos.map((b) => b.empresa)).size)],
     ]),
     ...empresas.map(({ id }) => [`/empresa/${id}/`, historial.get(id).length]),
   ])
@@ -370,8 +371,12 @@ if (host) {
       // La empresa lleva las suyas en la cabecera y cada caso abierto, la de alcance por confirmar.
       const abiertos = historial.get(empresa).filter((b) => b.revisar).length
       assert.equal(etiquetas, Number(etiquetadas.has(empresa)) + abiertos, path)
-    } else if (path === '/empresas/') assert.equal(etiquetas, etiquetadas.size, path)
-    else if (path === '/brechas/') assert.equal(etiquetas, brechas.filter(conEtiquetas).length, path)
+    } else if (path === '/empresas/') {
+      const alfabetico = new Intl.Collator('es').compare
+      const primeras = empresas.toSorted((a, b) => alfabetico(a.nombre, b.nombre)).slice(0, porPagina)
+      assert.equal(etiquetas, primeras.filter((e) => etiquetadas.has(e.id)).length, path)
+    } else if (path === '/brechas/')
+      assert.equal(etiquetas, brechas.slice(0, porPagina).filter(conEtiquetas).length, path)
     if (path === '/estadisticas/') assert(page.mainEntity.license, path)
     // Cada fila enlaza su ficha una sola vez.
     const filas = {
@@ -389,8 +394,28 @@ if (host) {
   const porRiesgo = await (await pedir(ruta('brechas', { orden: 'mayor-riesgo' }))).text()
   assert.deepEqual(
     [...porRiesgo.matchAll(/href="\/brecha\/([^/]+)\/"/g)].map(([, caso]) => caso),
-    riesgos.flatMap((riesgo) => brechas.filter((b) => b.riesgo === riesgo)).map(slug),
+    riesgos
+      .flatMap((riesgo) => brechas.filter((b) => b.riesgo === riesgo))
+      .slice(0, porPagina)
+      .map(slug),
     'Orden por riesgo',
+  )
+
+  // Entre todas las páginas salen todas las fichas, una vez y en orden. La siguiente a la última no existe.
+  const paginasBrechas = Math.ceil(brechas.length / porPagina)
+  const paginadas = []
+  for (let pagina = 1; pagina <= paginasBrechas; pagina++) {
+    const path = ruta('brechas', { pagina })
+    const html = await (await pedir(path)).text()
+    assert(html.includes(`rel="canonical" href="${site + path}"`), path)
+    paginadas.push(...[...html.matchAll(/href="\/brecha\/([^/]+)\/"/g)].map(([, caso]) => caso))
+  }
+  assert.deepEqual(paginadas, brechas.map(slug), 'Páginas de la lista')
+  const sobrante = await pedir(ruta('brechas', { pagina: paginasBrechas + 1 }))
+  assert.equal(sobrante.status, 302, 'Página que no existe')
+  assert.equal(
+    new URL(sobrante.headers.get('location'), host).href,
+    new URL(ruta('brechas', { pagina: paginasBrechas }), host).href,
   )
 
   // Cada combinación de filtros tiene una sola URL.
@@ -399,6 +424,8 @@ if (host) {
     ['/brechas/?anio=2026&riesgo=alto&q=dni', combinada],
     ['/brechas/riesgo-alto/2026/?q=dni', combinada],
     ['/empresas/?anio=&riesgo=&reiteradas=1&q=', ruta('empresas', { reiteradas: true })],
+    ['/brechas/?pagina=1', ruta('brechas')],
+    ['/brechas/?pagina=nada', ruta('brechas')],
     ['/brechas/?anio=&riesgo=&sector=salud&q=', ruta('brechas', { sector: 'salud' })],
   ]) {
     const res = await pedir(origen)
