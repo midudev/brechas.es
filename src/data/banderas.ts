@@ -101,4 +101,8 @@ export const banderas: Record<string, Trazo[]> = {
   'República Checa': [...filas('#fff', '#d12'), ['#148', 'M0 0l9 6-9 6z']],
   Rumanía: columnas('#028', '#fd1', '#c12'),
   Suecia: cruz('#06a', '#fc0'),
+  Suiza: [
+    ['#d52b1e', fondo],
+    ['#fff', 'M8 2h2v3h3v2h-3v3H8V7H5V5h3z'],
+  ],
 }
