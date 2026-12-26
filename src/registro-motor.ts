@@ -139,7 +139,7 @@ function filtrosFormulario(): Filtros {
 }
 
 function filtrarLocal(datos: DatosLocales, filtros: Filtros) {
-  const buscadas = palabras(filtros.q)
+  const encaja = contiene(palabras(filtros.q))
   const categoria = categoriaPorClave(filtros.dato)
   const filtradas: BrechaLocal[] = []
   for (const b of datos.brechas) {
@@ -148,7 +148,7 @@ function filtrarLocal(datos: DatosLocales, filtros: Filtros) {
     if (filtros.sector && b.sector !== filtros.sector) continue
     if (categoria && !expone(b.letras, categoria)) continue
     if (filtros.reiteradas && !datos.repetidas.has(b.empresa)) continue
-    if (!contiene(b.texto, buscadas)) continue
+    if (!encaja(b.texto)) continue
     filtradas.push(b)
   }
   return ordenar(filtradas, filtros.orden)

@@ -51,6 +51,17 @@ test('la búsqueda encuentra las palabras en cualquier orden', async () => {
   await comoElServidor()
 })
 
+test('email encuentra lo mismo que correo', async () => {
+  escribir($<HTMLInputElement>('#buscar'), 'correo')
+  await hasta(() => location.search === '?q=correo')
+  const conCorreo = fichas()
+  expect(conCorreo.length).toBeGreaterThan(0)
+  escribir($<HTMLInputElement>('#buscar'), 'email')
+  await hasta(() => location.search === '?q=email')
+  expect(fichas()).toEqual(conCorreo)
+  await comoElServidor()
+})
+
 test('los filtros llevan a su URL canónica', async () => {
   $('#borrar').click()
   await hasta(() => !location.search)

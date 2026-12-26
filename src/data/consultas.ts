@@ -94,6 +94,7 @@ function filtrarEn(
   { anio, riesgo, sector: clave, dato, reiteradas, q, orden }: Filtros,
 ): Entrada[] {
   const buscadas = palabras(q)
+  const encaja = contiene(buscadas)
   const sector = clave && idx.sectores().find((s) => claveSector(s) === clave)
   const categoria = categoriaPorClave(dato)
   if (clave && !sector) return []
@@ -108,7 +109,7 @@ function filtrarEn(
       (!sector || idx.entidades.get(b.empresa)!.sector === sector) &&
       (!categoria || expone(b.letras, categoria)) &&
       (!repetidas || repetidas.has(b.empresa)) &&
-      (!buscadas.length || contiene(textoDe(b), buscadas)),
+      (!buscadas.length || encaja(textoDe(b))),
   )
   return ordenar(resultado, orden)
 }

@@ -194,8 +194,8 @@ const datosDe = (b: Entrada) => {
  */
 function concretas(brechas: Entrada[], buscadas: string[]) {
   const encajan = new Map<string, string>()
-  if (buscadas.length)
-    for (const b of brechas) if (contiene(nombreDe(b), buscadas)) encajan.set(b.empresa, b.nombre)
+  const encaja = contiene(buscadas)
+  if (buscadas.length) for (const b of brechas) if (encaja(nombreDe(b))) encajan.set(b.empresa, b.nombre)
   if (encajan.size <= maxDetalladas) return new Set(encajan.keys())
   const exacto = buscadas.join(' ')
   return new Set(
@@ -206,6 +206,8 @@ function concretas(brechas: Entrada[], buscadas: string[]) {
 export async function buscar(argumentos: Record<string, unknown>, site: URL) {
   const { empresa, datos, desde, hasta, riesgo, categoria, limite } = leer(argumentos)
   const { brechas } = await leerIndice()
+  const enNombre = contiene(empresa)
+  const enDatos = contiene(datos)
   const pagina: Entrada[] = []
   let total = 0
 
@@ -215,8 +217,8 @@ export async function buscar(argumentos: Record<string, unknown>, site: URL) {
     if (hasta && b.fecha > hasta) continue
     if (riesgo && b.riesgo !== riesgo) continue
     if (categoria && !expone(b.letras, categoria)) continue
-    if (empresa.length && !contiene(nombreDe(b), empresa)) continue
-    if (datos.length && !contiene(datosDe(b), datos)) continue
+    if (empresa.length && !enNombre(nombreDe(b))) continue
+    if (datos.length && !enDatos(datosDe(b))) continue
     if (total++ < limite) pagina.push(b)
   }
 

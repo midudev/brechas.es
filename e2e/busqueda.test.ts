@@ -16,8 +16,26 @@ test('conserva la puntuación de dentro y las búsquedas que solo tienen símbol
 })
 
 test('encuentra un nombre con apóstrofo tipográfico escrito con el del teclado', () => {
-  expect(contiene(normalizar('That’s English!'), palabras("that's english"))).toBe(true)
-  expect(contiene(normalizar('That’s English!'), palabras('that’s english!'))).toBe(true)
+  expect(contiene(palabras("that's english"))(normalizar('That’s English!'))).toBe(true)
+  expect(contiene(palabras('that’s english!'))(normalizar('That’s English!'))).toBe(true)
+})
+
+test('encuentra lo mismo con sinónimos, en singular, en plural y en catalán', () => {
+  const encuentra = (texto: string, q: string) => contiene(palabras(q))(normalizar(texto))
+  for (const q of ['email', 'e-mail', 'correos', 'correo electrónico', 'correus electrònics'])
+    expect(encuentra('Nombre, correo y teléfono', q)).toBe(true)
+  expect(encuentra('Nombre, correo y teléfono', 'teléfonos emails')).toBe(true)
+  expect(encuentra('Nombre y parte de la tarjeta', 'tarjetas de crédito')).toBe(true)
+  expect(encuentra('Contrasenyes xifrades', 'contrasenya')).toBe(true)
+  expect(encuentra('Tres hospitales', 'hospital')).toBe(true)
+  expect(encuentra('Hospital Clínic', 'hospitales')).toBe(true)
+  expect(encuentra('Ayuntamiento de Reus', 'ajuntament de reus')).toBe(true)
+  expect(encuentra('Universitat de València', 'universidad de valencia')).toBe(true)
+})
+
+test('el singular tiene que ser una palabra entera', () => {
+  expect(contiene(palabras('Sanitas'))('datos sanitarios')).toBe(false)
+  expect(contiene(palabras('email'))('nombre y dni')).toBe(false)
 })
 
 test('las sugerencias admiten transposiciones y respetan el margen de cambios', async () => {

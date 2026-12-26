@@ -32,6 +32,7 @@ describe('búsqueda de /mcp', () => {
   test('encuentra los datos afectados con las palabras en cualquier orden', async () => {
     expect(await empresas({ company: 'forus', affectedData: 'DNI IBAN' })).toEqual(['Forus'])
     expect(await empresas({ company: 'forus', affectedData: 'IBAN DNI' })).toEqual(['Forus'])
+    expect(await empresas({ company: 'forus', affectedData: 'email' })).toEqual(['Forus'])
   })
 
   test('encuentra una empresa aunque falten palabras de su nombre', async () => {

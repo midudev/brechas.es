@@ -49,6 +49,27 @@ test('sin datos conocidos no muestra un cero', async () => {
   $('#resultados [data-anadir="iberdrola"]').click()
 })
 
+test('encuentra una entidad en catalán y sin escribir su nombre entero', () => {
+  for (const texto of ['ayuntamiento ejido', 'ajuntament ejido']) {
+    escribir($<HTMLInputElement>('#empresa'), texto)
+    expect($('#resultados button').textContent).toBe('Ayuntamiento de El Ejido')
+    expect($('#estado').textContent).toBe('')
+  }
+})
+
+test('avisa de que ya está en la lista aunque se escriba de otra forma', () => {
+  escribir($<HTMLInputElement>('#empresa'), 'ajuntament ejido')
+  const boton = $('#resultados button')
+  const id = boton.dataset.anadir
+  boton.click()
+  for (const texto of ['Ayuntamiento de El Ejido', 'ayuntamiento ejido', 'ajuntament ejido']) {
+    escribir($<HTMLInputElement>('#empresa'), texto)
+    expect($('#estado').textContent).toBe('Ayuntamiento de El Ejido ya está en tu lista.')
+    expect(document.querySelectorAll('#resultados button')).toHaveLength(0)
+  }
+  $(`[data-quitar="${id}"]`).click()
+})
+
 test('quitarla vacía la lista', () => {
   $('[data-quitar="iberdrola"]').click()
   expect(localStorage.getItem('mis-empresas')).toBeNull()
