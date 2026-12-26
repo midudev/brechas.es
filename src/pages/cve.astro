@@ -7,7 +7,7 @@ import Columnas from '../components/Columnas.astro'
 import Externo from '../components/Externo.astro'
 import Icon from '../components/Icon.astro'
 import Marca from '../components/Marca.astro'
-import { decimal, numero, totalAnual } from '../data/aepd-formato'
+import { decimal, numero, totalAnual, vecesAnterior } from '../data/aepd-formato'
 import { tecnologias } from '../data/cve-tecnologias'
 import datos from '../data/cve.json'
 import { articleData, fecha } from '../data/registro'
@@ -18,7 +18,7 @@ const serie = { mensual: datos.mensual, anual: [] }
 const year = datos.corte.slice(0, 4)
 const anterior = String(Number(year) - 1)
 const total = totalAnual(serie, year)
-const veces = decimal(total / totalAnual(serie, anterior))
+const veces = vecesAnterior(serie, year)
 const recuentos = datos.tecnologias as Record<string, { fallos: number; explotados: number }>
 const lista = tecnologias
   .map(({ id, nombre }) => ({ id, nombre, ...recuentos[id] }))
@@ -45,7 +45,8 @@ const nombres = new Map(tecnologias.map(({ id, nombre }) => [id, nombre]))
         <strong>{numero(total)}</strong> {t('fallos de seguridad publicados en', 'errors de seguretat publicats el')} {year}
       </p>
       <p>
-        <strong>×{veces}</strong> {t('respecto a todo', 'respecte de tot el')} {anterior}
+        <strong>{veces ? '×' + decimal(veces) : numero(totalAnual(serie, anterior))}</strong>
+        {veces ? t('respecto a todo', 'respecte de tot el') : t('en todo', 'durant tot el')} {anterior}
       </p>
       <p class="alerta">
         <strong>{numero(datos.explotados)}</strong> {t(

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { descargarNvd, leerNvd } from '../scripts/nvd.mjs'
+import { ejeMensual } from '../src/data/aepd-formato'
 import { tecnologias } from '../src/data/cve-tecnologias'
 import datos from '../src/data/cve.json'
 import { $, abrir } from './navegador'
@@ -20,8 +21,9 @@ test('cada tecnología sale con su logo, de más a menos fallos', () => {
 })
 
 test('la gráfica tiene una columna por mes, sin huecos', () => {
-  expect(document.querySelectorAll('.columnas rect').length).toBe(datos.mensual.length)
-  const meses = datos.mensual.map(({ periodo }) => periodo)
+  const { mensual } = ejeMensual(datos.mensual)
+  expect(document.querySelectorAll('.columnas rect').length).toBe(mensual.length)
+  const meses = mensual.map(({ periodo }) => periodo)
   const [anio, mes] = meses.at(-1)!.split('-').map(Number)
   expect(meses.length).toBe((anio - Number(meses[0].slice(0, 4))) * 12 + mes)
 })
