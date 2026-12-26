@@ -1,7 +1,7 @@
 // «Mis empresas»: cruza las que has marcado con el registro. La lista no sale del navegador.
 // Los logos salen de una sola imagen con todos: pedirlos sueltos revelaría qué empresas ha marcado cada persona.
 import type { RegistroCliente } from 'virtual:registro-estatico'
-import { contiene, palabras } from './data/busqueda'
+import { contiene, normalizar, palabras } from './data/busqueda'
 import { datosCruzables } from './data/cruce'
 import { guardarMias, leerMias } from './data/mias'
 import { columnas, posicion, rutaMosaico } from './data/mosaico'
@@ -32,8 +32,7 @@ const campo = $<HTMLInputElement>('empresa')
 const resultados = $('resultados')
 const estado = $('estado')
 const maximo = 8
-const limpiar = (s: string) =>
-  s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim()
+const limpiar = (s: string) => normalizar(s).replace(/\s+/g, ' ')
 
 let empresas = new Map<string, Empresa>()
 let catalogo: Empresa[] = []

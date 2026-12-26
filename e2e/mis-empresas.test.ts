@@ -57,6 +57,19 @@ test('encuentra una entidad en catalán y sin escribir su nombre entero', () => 
   }
 })
 
+test('encuentra un nombre con apóstrofo tipográfico escrito con el del teclado', () => {
+  for (const texto of ["that's", "That's English!", 'that’s  english']) {
+    escribir($<HTMLInputElement>('#empresa'), texto)
+    expect($('#resultados button').textContent).toBe('That’s English!')
+    expect($('#estado').textContent).toBe('')
+  }
+  $('#resultados button').click()
+  escribir($<HTMLInputElement>('#empresa'), "that's english")
+  expect($('#estado').textContent).toBe('That’s English! ya está en tu lista.')
+  expect(document.querySelectorAll('#resultados button')).toHaveLength(0)
+  $('[data-quitar="thatsenglish"]').click()
+})
+
 test('avisa de que ya está en la lista aunque se escriba de otra forma', () => {
   escribir($<HTMLInputElement>('#empresa'), 'ajuntament ejido')
   const boton = $('#resultados button')
