@@ -5,7 +5,7 @@ export const guiasCa: Record<Dato, Guia> = {
   dni: {
     titulo: 'Què faig si s’ha filtrat el meu DNI, NIE o passaport',
     descripcion:
-      'Com comprovar si algú ha demanat un préstec o ha obert un compte amb el teu DNI. Informe CIRBE, fitxers de morosos, Phishing Alert i què fer si ja ha passat.',
+      'Com saber si algú ha demanat un préstec o ha obert un compte amb el teu DNI. Informe CIRBE, fitxers de morosos, Phishing Alert i què fer si ja ha passat.',
     entrada: [
       'Amb el teu nom i número de DNI, algú pot intentar demanar un préstec, contractar una línia o donar-se d’alta en un servei en lloc teu. Si també s’ha filtrat la foto del document, ho té més fàcil.',
       'El número no canvia quan renoves el DNI. Per això el més útil és vigilar si algú el fa servir.',
@@ -273,7 +273,7 @@ export const guiasCa: Record<Dato, Guia> = {
   contacto: {
     titulo: 'Què faig si s’ha filtrat el meu telèfon, correu o adreça',
     descripcion:
-      'Com reconèixer les trucades, els SMS i els correus falsos que arriben després d’una filtració i què fer si et quedes sense cobertura o ja has donat les dades.',
+      'Com reconèixer les trucades, els SMS i els correus falsos després d’una filtració i què fer si et quedes sense cobertura o ja has donat les dades.',
     entrada: [
       'És el que es filtra més sovint i el que més es fa servir per enganyar. El missatge fals pot incloure el teu nom, l’adreça o la darrera comanda i semblar autèntic.',
     ],

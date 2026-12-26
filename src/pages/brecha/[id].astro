@@ -22,6 +22,14 @@ import { esProveedorAjeno } from '../../data/proveedor-ajeno'
 import { idioma, esCa, sectorLocal, nivel } from '../../data/idioma'
 
 const { ca, t, enlace } = idioma(Astro.url)
+const pasos = {
+  salud: t('Confirma cualquier petición de informes con tu centro de salud.', 'Confirma qualsevol petició d’informes amb el teu centre de salut.'),
+  dni: t('Guarda el aviso y revisa si recibes contratos que no has solicitado.', 'Desa l’avís i revisa si reps contractes que no has sol·licitat.'),
+  tarjeta: t('Llama al número oficial de tu banco para revisar los cargos y valorar el bloqueo.', 'Truca al número oficial del banc per revisar els càrrecs i valorar el bloqueig.'),
+  iban: t('Activa alertas de movimientos y comunica los recibos desconocidos al banco.', 'Activa alertes de moviments i comunica els rebuts desconeguts al banc.'),
+  contrasena: t('Cámbiala también donde la hayas reutilizado y activa el segundo factor.', 'Canvia-la també on l’hagis reutilitzat i activa el segon factor.'),
+  contacto: t('Si te piden un pago, abre la web oficial por tu cuenta y comprueba la solicitud.', 'Si et demanen un pagament, obre el web oficial pel teu compte i comprova la sol·licitud.'),
+}
 export const prerender = true
 
 export function getStaticPaths({ routePattern }: { routePattern: string }) {
@@ -56,7 +64,7 @@ const ajeno = esProveedorAjeno(origen, b.empresa, nombre)
 ---
 
 <Layout
-  title={tituloBrecha(b, ca)}
+  title={tituloBrecha(b, ca, count)}
   modified={b.revision}
   description={descripcionBrecha(b, ca)}
   institucion={esInstitucion(b)}
@@ -125,7 +133,7 @@ const ajeno = esProveedorAjeno(origen, b.empresa, nombre)
         .
       </p>
     )}
-    <h2>{t('Qué puedes hacer', 'Què pots fer')}</h2>
+    <h2>{t('Qué hacer si te afecta', 'Què fer si t’afecta')}</h2>
     <p>{b.consejo}</p>
     {b.expuestos.length > 0 && (
       <>
@@ -136,7 +144,7 @@ const ajeno = esProveedorAjeno(origen, b.empresa, nombre)
         <ul class="guias-ficha">
           {b.expuestos.map((d) => (
             <li>
-              <a href={enlace(datosConGuia[d].ruta)}>{nombreDato(d, ca)}</a>
+              <a href={enlace(datosConGuia[d].ruta)}>{nombreDato(d, ca)}</a> · {pasos[d]}
             </li>
           ))}
         </ul>

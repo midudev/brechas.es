@@ -4,7 +4,8 @@ import { accessSync } from 'node:fs'
 import { comprobarTraducciones, traducirRegistro } from './traducciones.mjs'
 import { leerRegistro } from './registro.mjs'
 import { ultimasAltas } from '../src/data/altas.ts'
-import { categoriasDato, claveDeCategoria, cruzables } from '../src/data/cruce.ts'
+import { categoriasDato, claveDeCategoria, expone } from '../src/data/categorias.ts'
+import { cruzables } from '../src/data/cruce.ts'
 import { detallar } from '../src/data/detalle.ts'
 import { enlaceWeb } from '../src/data/enlace-web.ts'
 import { claveSector, contar as contarEntidades, esInstitucion, ruta } from '../src/data/filtros.ts'
@@ -164,7 +165,7 @@ for (const ca of [false, true]) {
   descriptions.clear()
   for (const b of local.brechas)
     verificarTextos(
-      conMarca(tituloBrecha(b, ca)),
+      conMarca(tituloBrecha(b, ca, local.historial.get(b.empresa).length)),
       descripcionBrecha(b, ca),
       (ca ? '/ca/bretxa/' : '/brecha/') + slug(b) + '/',
     )
@@ -212,7 +213,7 @@ if (host) {
     ...categoriasDato
       .map((categoria) => [
         { dato: claveDeCategoria(categoria) },
-        brechas.filter((b) => letrasDe.get(slug(b)).includes(categoria.letra)),
+        brechas.filter((b) => expone(letrasDe.get(slug(b)), categoria)),
       ])
       .filter(([, casos]) => casos.length),
     [{ reiteradas: true }, brechas.filter((b) => historial.get(b.empresa).length > 1)],
@@ -672,9 +673,9 @@ if (host) {
   assert(conTilde.structuredContent.notices.length > 0)
   assert.deepEqual(conTilde, sinTilde)
   const categoriaMcp = categoriasDato.find((categoria) =>
-    brechas.some((b) => letrasDe.get(slug(b)).includes(categoria.letra)),
+    brechas.some((b) => expone(letrasDe.get(slug(b)), categoria)),
   )
-  const casosDato = brechas.filter((b) => letrasDe.get(slug(b)).includes(categoriaMcp.letra))
+  const casosDato = brechas.filter((b) => expone(letrasDe.get(slug(b)), categoriaMcp))
   const { structuredContent: porDato } = await buscar({
     dataType: categoriaMcp.mcp,
     limit: 10,

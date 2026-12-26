@@ -1,4 +1,4 @@
-import { prepararMotor } from './cargar-motor'
+import { alVolver, prepararMotor } from './cargar-motor'
 
 // Shell mínimo de /brechas/ y /empresas/ (~1 KB): el motor de búsqueda y el índice JSON
 // solo se descargan si el visitante enfoca el buscador o interactúa con filtros, pestañas u orden.
@@ -189,15 +189,10 @@ document.addEventListener('click', (event) => {
 
 // Con el cajón abierto, cada ficha pulsada deja una entrada en el historial: al volver, las fichas
 // han de marcar lo que alVolver ha puesto en los desplegables.
-window.addEventListener('popstate', () =>
-  usar(
-    (m) => {
-      m.alVolver()
-      if (panel.classList.contains('abierto')) sincronizarFichas()
-    },
-    () => location.reload(),
-  ),
-)
+window.addEventListener('popstate', () => {
+  alVolver()
+  if (panel.classList.contains('abierto')) sincronizarFichas()
+})
 
 document.addEventListener('keydown', (event) => {
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.isComposing)

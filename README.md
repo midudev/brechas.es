@@ -16,7 +16,7 @@ Registro público de brechas de seguridad y exposición de datos personales en E
 
 ## MCP
 
-La herramienta `search_breaches` permite consultar el registro público de brechas.es. Busca por empresa u organismo, fecha del aviso, nivel de riesgo, tipo de dato comprometido (`dataType`) o datos afectados. Si preguntas por una entidad concreta, devuelve sus fichas completas con las fuentes. En el resto de búsquedas da un resumen y el enlace a cada ficha. Es para consultar, no para copiar el registro: admite 100 búsquedas al día por IP. En [brechas.es/conectar](https://brechas.es/conectar/) están los pasos para Claude, ChatGPT y otros programas.
+La herramienta `search_breaches` permite consultar el registro público de brechas.es. Busca por empresa u organismo, fecha del aviso, nivel de riesgo, tipo de dato expuesto o texto de los datos afectados. Si preguntas por una entidad concreta, devuelve sus fichas completas con las fuentes. En el resto de búsquedas da un resumen y el enlace a cada ficha. Es para consultar, no para copiar el registro: admite 100 búsquedas al día por IP. En [brechas.es/conectar](https://brechas.es/conectar/) están los pasos para Claude, ChatGPT y otros programas.
 
 ### Codex
 

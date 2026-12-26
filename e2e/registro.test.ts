@@ -1,4 +1,4 @@
-import { beforeAll, expect, test } from 'bun:test'
+import { beforeAll, expect, spyOn, test } from 'bun:test'
 import type { Window } from 'happy-dom'
 import { $, abrir, delServidor, escribir, hasta } from './navegador'
 
@@ -11,10 +11,25 @@ async function comoElServidor() {
   expect($('#titulo').textContent).toBe($('#titulo', servidor).textContent)
   expect($('#resumen-lista').textContent).toBe($('#resumen-lista', servidor).textContent)
   expect(document.title).toBe(servidor.title)
+  expect($('#facetas').innerHTML).toBe($('#facetas', servidor).innerHTML)
   expect(fichas()).toEqual(fichas(servidor))
 }
 
 beforeAll(() => abrir('/brechas/'))
+
+// Va la primera porque necesita que el motor no se haya cargado
+test('al volver atrás tras recargar pide la lista de esa URL', async () => {
+  const abrirla = spyOn(location, 'replace').mockImplementation(() => {})
+  history.replaceState(null, '', '/brechas/2025/')
+  history.pushState(null, '', '/brechas/')
+  history.back()
+  await hasta(() => abrirla.mock.calls.length)
+  expect(location.pathname).toBe('/brechas/2025/')
+  history.forward()
+  await hasta(() => location.pathname === '/brechas/')
+  expect(abrirla.mock.calls).toEqual([['/brechas/2025/']])
+  abrirla.mockRestore()
+})
 
 test('la búsqueda filtra sin recargar y deja la URL', async () => {
   const todas = fichas().length
@@ -65,6 +80,17 @@ test('el filtro por tipo de dato coincide con el servidor', async () => {
   await hasta(() => location.pathname === '/brechas/dato-salud/')
   expect(fichas().length).toBeGreaterThan(0)
   await comoElServidor()
+})
+
+test('al cambiar de pestaña, «Explora el registro» enlaza a las listas de esa vista', async () => {
+  $('#limpiar').click()
+  await hasta(() => location.pathname === '/brechas/')
+  for (const vista of ['instituciones', 'empresas', 'brechas']) {
+    $(`#vistas a[href="/${vista}/"]`).click()
+    await hasta(() => location.pathname === `/${vista}/`)
+    expect($('#facetas a').getAttribute('href')).toStartWith(`/${vista}/`)
+    await comoElServidor()
+  }
 })
 
 test('sin resultados propone la empresa parecida', async () => {

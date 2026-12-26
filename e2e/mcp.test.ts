@@ -52,6 +52,9 @@ describe('búsqueda de /mcp', () => {
     expect(await empresas({ company: 'forus', dataType: 'bank-account' })).toEqual(['Forus'])
     expect(await empresas({ company: 'forus', dataType: 'health' })).toEqual([])
     expect(await empresas({ company: 'forus', dataType: 'dni-or-passport' })).toEqual(['Forus'])
+    // «Contacto» incluye las fichas que detallan el teléfono, el correo o la dirección.
+    expect(await empresas({ company: 'forus', dataType: 'email' })).toEqual(['Forus'])
+    expect(await empresas({ company: 'forus', dataType: 'contact' })).toEqual(['Forus'])
     expect((await buscar({ dataType: 'salud' })).isError).toBe(true)
     expect((await buscar({ dataType: 'bank-account', affectedData: 'DNI IBAN' })).isError).not.toBe(true)
   })

@@ -1,4 +1,4 @@
-import { categoriaPorClave, claveDeCategoria } from './cruce.ts'
+import { categoriaPorClave, claveDeCategoria } from './categorias.ts'
 import { claveSector, elegirIdioma, localizar, nivel, sectorLocal, esCa } from './idioma.ts'
 import { articleData, fecha, riesgos, type Distintivos, type Resumen, type Riesgo } from './registro.ts'
 import { de, elegir, limites, porRiesgo } from './textos.ts'
@@ -162,13 +162,13 @@ export function describir(
   ca = false,
 ) {
   const nombre = sector && (sectores.find((s) => claveSector(s) === sector) ?? sector)
-  const categoria = dato && categoriaPorClave(dato)
+  const categoria = categoriaPorClave(dato)
   if (ca)
     return [
       riesgo && 'de risc ' + nivel(riesgo, ca).toLowerCase(),
       anio && 'del ' + anio,
       nombre && 'del sector ' + sectorLocal(nombre, ca),
-      categoria && 'amb ' + categoria.ca,
+      categoria && 'amb ' + categoria.conCa,
       reiteradas && (vista === 'brechas' ? 'en entitats amb diversos casos' : 'en més d’una ocasió'),
     ]
       .filter(Boolean)
@@ -177,7 +177,7 @@ export function describir(
     riesgo && 'de riesgo ' + riesgo.toLowerCase(),
     anio && (riesgo ? 'en ' : 'de ') + anio,
     nombre && 'del sector ' + nombre,
-    categoria && 'con ' + categoria.es,
+    categoria && 'con ' + categoria.conEs,
     reiteradas && (vista === 'brechas' ? 'en entidades con varios casos' : 'en más de una ocasión'),
   ]
     .filter(Boolean)
@@ -286,8 +286,26 @@ export function textosListado(
   )
   const enEspana = titulo + t(' en España', ' a Espanya')
   const pagina =
-    filtros.q || filtros.dato || (filtros.anio && filtros.riesgo) || enEspana.length > limites.titulo
-      ? titulo
-      : enEspana
+    filtros.q || (filtros.anio && filtros.riesgo) || enEspana.length > limites.titulo ? titulo : enEspana
+  if (vista === 'brechas' && !detalle && !filtros.q) {
+    const anio = new Date().getFullYear()
+    return {
+      titulo,
+      pagina: t(
+        `Últimas brechas de seguridad en España (${anio})`,
+        `Últimes bretxes de seguretat a Espanya (${anio})`,
+      ),
+      total,
+      descripcion,
+    }
+  }
+  if ((filtros.sector || filtros.dato) && pagina.length > limites.titulo) {
+    return {
+      titulo,
+      pagina: pagina.replace(t(' de seguridad', ' de seguretat'), ''),
+      total,
+      descripcion,
+    }
+  }
   return { titulo, pagina, total, descripcion }
 }

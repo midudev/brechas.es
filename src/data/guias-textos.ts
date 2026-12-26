@@ -28,7 +28,7 @@ export const guias: Record<Dato, Guia> = {
   dni: {
     titulo: 'Qué hago si se ha filtrado mi DNI, NIE o pasaporte',
     descripcion:
-      'Cómo comprobar si alguien ha pedido un préstamo o abierto una cuenta con tu DNI: informe CIRBE, ficheros de morosos, Phishing Alert y qué hacer si ya ha pasado.',
+      'Cómo saber si alguien ha pedido un préstamo o abierto una cuenta con tu DNI: informe CIRBE, ficheros de morosos, Phishing Alert y pasos para reclamar.',
     entrada: [
       'Con tu nombre y tu número de DNI, alguien puede intentar pedir un préstamo, contratar una línea o darse de alta en un servicio en tu lugar. Si también se ha filtrado la foto del documento, lo tiene más fácil.',
       'El número no cambia al renovar el DNI. Por eso lo más útil es vigilar si alguien lo usa.',

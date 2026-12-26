@@ -1,5 +1,15 @@
-import { cabecera, ruta, sustantivo, vistas, type Filtros, type Recuento, type Vista } from './filtros'
-import { elegirIdioma, nivel, localizar } from './idioma'
+import {
+  cabecera,
+  contar,
+  ruta,
+  sustantivo,
+  vistas,
+  type Filtros,
+  type Recuento,
+  type Vista,
+} from './filtros'
+import { categoriasDato, claveDeCategoria } from './categorias'
+import { claveSector, elegirIdioma, nivel, localizar, sectorLocal } from './idioma'
 import { esc } from './html'
 import {
   fecha,
@@ -31,6 +41,38 @@ export function pestanas(actual: Vista, filtros: Filtros, recuento: Recuento, ca
       const texto = nombre[0].toUpperCase() + nombre.slice(1)
       return `<a href="${esc(url)}"${vista === actual ? ' aria-current="true"' : ''}>${texto} <span>${recuento[vista]}</span></a>`
     })
+    .join('')
+}
+
+/** Los enlaces a las listas de cada año, riesgo, sector y dato, con lo que hay en ellas. Sin las vacías. */
+export function gruposExplorar(
+  vista: Vista,
+  sectores: string[],
+  filtrar: (filtros: Filtros) => Caso[],
+  ca: boolean,
+) {
+  const t = elegirIdioma(ca)
+  const anios = [...new Set(filtrar({}).map((b) => b.fecha.slice(0, 4)))]
+  const grupos: Record<string, [string, Filtros][]> = {
+    [t('Año', 'Any')]: anios.map((anio) => [anio, { anio }]),
+    [t('Riesgo', 'Risc')]: riesgos.map((riesgo) => [nivel(riesgo, ca), { riesgo }]),
+    Sector: sectores
+      .map((s): [string, Filtros] => [sectorLocal(s, ca), { sector: claveSector(s) }])
+      .sort(([a], [b]) => a.localeCompare(b, ca ? 'ca' : 'es')),
+    [t('Datos', 'Dades')]: categoriasDato.map((c) => [ca ? c.ca : c.es, { dato: claveDeCategoria(c) }]),
+    Historial: [[t('Con más de una brecha', 'Amb més d’una bretxa'), { reiteradas: true }]],
+  }
+  const enlace = ([texto, filtros]: [string, Filtros]) => {
+    const total = contar(filtrar(filtros))[vista]
+    return total
+      ? `<li><a href="${esc(ruta(vista, filtros, ca))}">${esc(texto)} <span>${total}</span></a></li>`
+      : ''
+  }
+  return Object.entries(grupos)
+    .map(
+      ([titulo, enlaces]) =>
+        `<div><dt>${titulo}</dt><dd><ul>${enlaces.map(enlace).join('')}</ul></dd></div>`,
+    )
     .join('')
 }
 

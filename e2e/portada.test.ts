@@ -3,6 +3,20 @@ import { $, abrir, escribir, hasta } from './navegador'
 
 beforeAll(() => abrir('/'))
 
+// Va la primera porque necesita que el motor no se haya cargado
+test('al volver atrás tras recargar pide la búsqueda de esa URL', async () => {
+  const abrirla = spyOn(location, 'replace').mockImplementation(() => {})
+  history.replaceState(null, '', '/brechas/?q=iberdrola')
+  history.pushState(null, '', '/')
+  history.back()
+  await hasta(() => abrirla.mock.calls.length)
+  expect(location.pathname + location.search).toBe('/brechas/?q=iberdrola')
+  history.forward()
+  await hasta(() => location.pathname === '/')
+  expect(abrirla.mock.calls).toEqual([['/brechas/?q=iberdrola']])
+  abrirla.mockRestore()
+})
+
 test('el buscador abre el listado con los filtros en la URL canónica', () => {
   const ir = spyOn(location, 'assign').mockImplementation(() => {})
   const anio = $<HTMLSelectElement>('#year').options[1].value

@@ -14,14 +14,16 @@ test('los nombres llevan su artículo', () => {
   expect(de('Servicios Financieros Carrefour')).toBe('de Servicios Financieros Carrefour')
 })
 
-test('el título dice «brecha de seguridad» si caben también los datos', () => {
-  const fecha = '2026-12-01'
-  expect(tituloBrecha({ nombre: 'Heymondo', fecha, resumen: 'DNI y correo' })).toBe(
-    'Brecha de seguridad de Heymondo (2026) · DNI y correo',
+test('el título lleva la entidad, el mes y lo que quepa de la ayuda', () => {
+  const titulo = (nombre: string, total?: number) =>
+    tituloBrecha({ nombre, fecha: '2026-12-01', resumen: 'DNI y correo' }, false, total)
+  expect(titulo('DGT')).toBe('DGT: brecha de seguridad (dic. 2026), qué datos y qué hacer')
+  expect(titulo('Heymondo')).toBe('Heymondo: brecha de seguridad (dic. 2026) y qué hacer')
+  expect(titulo('Ayuntamiento de Murcia')).toBe(
+    'Ayuntamiento de Murcia: brecha de seguridad (dic. 2026)',
   )
-  expect(tituloBrecha({ nombre: 'Decántalo', fecha, resumen: 'Contacto, clave y algunos DNI' })).toBe(
-    'Brecha de Decántalo (2026) · Contacto, clave y algunos DNI',
-  )
+  // Con varios casos, el día los distingue.
+  expect(titulo('Heymondo', 2)).toBe('Heymondo: brecha de seguridad (01/12/2026)')
   expect(tituloEmpresa('Ayuntamiento de Murcia').length).toBeLessThanOrEqual(limites.titulo)
 })
 
@@ -30,7 +32,7 @@ test('las listas añaden el país al título para los buscadores, salvo en las b
   const pagina = (filtros: Parameters<typeof textosListado>[1]) =>
     textosListado('brechas', filtros, ['Salud'], recuento).pagina
   expect(pagina({ sector: 'salud' })).toBe('Brechas de seguridad del sector Salud en España')
-  expect(pagina({ dato: 'salud' })).toBe('Brechas de seguridad con Salud')
+  expect(pagina({ dato: 'salud' })).toBe('Brechas de seguridad con datos de salud en España')
   expect(pagina({ anio: '2026', riesgo: 'Alto' })).toBe('Brechas de seguridad de riesgo alto en 2026')
   expect(pagina({ q: 'dni' })).toBe('Todas las brechas de seguridad con «dni»')
 })

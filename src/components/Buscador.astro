@@ -2,7 +2,7 @@
 import { pestanas } from '../data/filas'
 import Icon from './Icon.astro'
 import { clave, claveSector, ruta, type Filtros, type Recuento, type Vista } from '../data/filtros'
-import { categoriasDato, claveDeCategoria } from '../data/cruce'
+import { categoriasDato, claveDeCategoria } from '../data/categorias'
 import type { IconName } from '../data/iconos'
 import { riesgos } from '../data/registro'
 import { idioma, nivel as traducirNivel, sectorLocal } from '../data/idioma'
@@ -164,7 +164,7 @@ const nivel = (o: Grupo['opciones'][number]) => o.nivel !== undefined && 'level'
           </span>
           <div class="chips" data-campo={g.id}>
             <button type="button" class="chip" data-valor="" aria-pressed={g.elegido ? 'false' : 'true'}>
-              {t('Todos', 'Tots')}
+              {g.todos.split(' ')[0]}
             </button>
             {g.opciones.map((o) => (
               <button

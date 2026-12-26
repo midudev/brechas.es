@@ -20,7 +20,7 @@ import {
   riesgos,
   slug,
 } from '../src/data/registro.ts'
-import { categoriasDato, claveDeCategoria } from '../src/data/cruce.ts'
+import { categoriasDato, claveDeCategoria, expone } from '../src/data/categorias.ts'
 import { detallar } from '../src/data/detalle.ts'
 import { claveSector, contar as contarListas, ruta } from '../src/data/filtros.ts'
 import { datos, datosConGuia, leerDatos } from '../src/data/guias.ts'
@@ -319,10 +319,10 @@ export async function tarjetas({ dir, registro }) {
         ]
       }),
       ...categoriasDato.flatMap((categoria) => {
-        const casos = brechas.filter((b) => letrasPorSlug.get(slug(b)).includes(categoria.letra))
+        const casos = brechas.filter((b) => expone(letrasPorSlug.get(slug(b)), categoria))
         if (!casos.length) return []
         const dato = claveDeCategoria(categoria)
-        const detalle = t('con ', 'amb ') + (ca ? categoria.ca : categoria.es)
+        const detalle = t('con ' + categoria.conEs, 'amb ' + categoria.conCa)
         return [
           resumen(
             ruta('brechas', { dato }),

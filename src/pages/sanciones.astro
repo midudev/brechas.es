@@ -56,7 +56,7 @@ const euros = (n: number) => numero(n) + ' €'
   title={t('Multas y sanciones por brechas de datos', 'Multes i sancions per bretxes de dades')}
   description={t(
     `Las ${multas.length} multas del registro, de mayor a menor: importe, qué pasó y enlace a la resolución. Y las infracciones de administraciones, que no pagan multa.`,
-    `Les ${multas.length} multes del registre, de més a menys, amb l’import, què va passar i l’enllaç a la resolució. I les infraccions de les administracions, que no paguen multa.`,
+    `Les ${multas.length} multes del registre, amb l’import, què va passar i l’enllaç a la resolució. I les infraccions de les administracions, que no paguen multa.`,
   )}
   items={[...multas, ...otras].map((b) => `/brecha/${b.slug}/`)}
 >

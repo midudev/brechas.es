@@ -2,7 +2,7 @@ import { nivel } from './idioma.ts'
 import { articleData, fecha, riesgos, type Brecha, type Resumen } from './registro.ts'
 
 /** Google puede recortar los títulos y las descripciones más largos. */
-export const limites = { titulo: 65, descripcion: 165 }
+export const limites = { titulo: 60, descripcion: 155 }
 const marca = ' · brechas.es'
 
 /** La primera opción que cabe. Van de la más completa a la más corta. */
@@ -59,12 +59,33 @@ export function de(nombre: string, ca = false) {
   return (article === 'el ' ? 'del ' : 'de ' + article) + nombre
 }
 
+// Solo para el título. La ficha y sus datos estructurados mantienen el nombre completo.
+function nombreCorto(nombre: string) {
+  return nombre
+    .replace('Colegio de Administradores de Fincas de Málaga y Melilla', 'Colegio de Administradores de Fincas Málaga-Melilla')
+    .replace('Registro Informático Valenciano de Identificación Animal', 'RIVIA')
+}
+
 export function tituloBrecha(
   { nombre, fecha, resumen }: Pick<Resumen, 'nombre' | 'fecha' | 'resumen'>,
   ca = false,
+  total = 1,
 ) {
+  nombre = nombreCorto(nombre)
   const anio = fecha.slice(0, 4)
   const mes = (ca ? mesAny : mesAnio).format(new Date(fecha))
+  // La misma entidad puede notificar varios incidentes incluso en el mismo mes.
+  if (total > 1) {
+    const dia = fecha.split('-').reverse().join('/')
+    const tipo = ca ? 'bretxa' : 'brecha'
+    return elegir(
+      limites.titulo,
+      `${nombre}: ${tipo} ${ca ? 'de seguretat' : 'de seguridad'} (${dia})`,
+      `${nombre}: ${tipo} ${ca ? 'del' : 'del día'} ${dia}`,
+      `${nombre}: ${tipo} (${dia})`,
+      `${nombre} (${dia})`,
+    )
+  }
   if (ca) {
     const quien = de(nombre, true)
     return elegir(
@@ -75,13 +96,16 @@ export function tituloBrecha(
       `Bretxa de seguretat ${quien} (${mes})`,
       `Bretxa ${quien} (${mes})`,
       `Bretxa ${quien} (${anio})`,
-      `${nombre} (${anio})`,
+      `${nombre} · ${anio}`,
     )
   }
-  // «Brecha de seguridad» es como se busca. Si no cabe con los datos afectados, importan más los datos.
+  const mesCorto = new Intl.DateTimeFormat('es-ES', { month: 'short', timeZone: 'UTC' }).format(new Date(fecha))
+  const periodo = `${mesCorto.replace(/\.$/, '')}. ${anio}`
   return elegir(
     limites.titulo,
-    `Brecha de seguridad ${de(nombre)} (${anio}) · ${resumen}`,
+    `${nombre}: brecha de seguridad (${periodo}), qué datos y qué hacer`,
+    `${nombre}: brecha de seguridad (${periodo}) y qué hacer`,
+    `${nombre}: brecha de seguridad (${periodo})`,
     `Brecha ${de(nombre)} (${anio}) · ${resumen}`,
     `Brecha ${de(nombre)} · ${resumen}`,
     `Brecha de seguridad ${de(nombre)} (${mes})`,
@@ -117,12 +141,13 @@ export function descripcionBrecha({ hechos, titulo }: Pick<Brecha, 'hechos' | 't
           `${titulo}. Consulta les dades afectades i les fonts.`,
           `${titulo}.`,
         )
-      : `${titulo}. Consulta los datos afectados, la respuesta de la entidad y qué puedes hacer.`)
+      : `${titulo}. Consulta los datos afectados, la respuesta y qué puedes hacer.`)
   )
 }
 
-export const tituloEmpresa = (nombre: string, ca = false) =>
-  ca
+export const tituloEmpresa = (entidad: string, ca = false) => {
+  const nombre = nombreCorto(entidad)
+  return ca
     ? elegir(
         limites.titulo,
         `Bretxes de seguretat ${de(nombre, ca)}: historial i dades afectades`,
@@ -139,6 +164,8 @@ export const tituloEmpresa = (nombre: string, ca = false) =>
         `Brechas ${de(nombre)}`,
         `${nombre}: brechas`,
       )
+
+}
 
 const lista = /* @__PURE__ */ new Intl.ListFormat('es')
 const llista = /* @__PURE__ */ new Intl.ListFormat('ca')

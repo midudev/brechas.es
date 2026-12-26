@@ -1,6 +1,6 @@
 import { leerDetalles, leerIndice, type Entrada } from './almacen'
 import { contiene, normalizar, palabras } from './busqueda'
-import { categoriasDato, categoriaPorMcp } from './cruce'
+import { categoriasDato, expone } from './categorias'
 import type { Riesgo } from './registro'
 
 const niveles = { low: 'Bajo', medium: 'Medio', high: 'Alto', very_high: 'Muy alto' } as const
@@ -166,7 +166,7 @@ function leer(argumentos: Record<string, unknown>) {
     desde: fecha('dateFrom'),
     hasta: fecha('dateTo'),
     riesgo: risk === undefined ? undefined : niveles[risk as Nivel],
-    letraDato: dataType === undefined ? undefined : categoriaPorMcp(dataType as string)!.letra,
+    categoria: categoriasDato.find((c) => c.mcp === dataType),
     limite: entero('limit', 5, 1, maxResultados),
   }
   const { desde, hasta } = filtros
@@ -204,7 +204,7 @@ function concretas(brechas: Entrada[], buscadas: string[]) {
 }
 
 export async function buscar(argumentos: Record<string, unknown>, site: URL) {
-  const { empresa, datos, desde, hasta, riesgo, letraDato, limite } = leer(argumentos)
+  const { empresa, datos, desde, hasta, riesgo, categoria, limite } = leer(argumentos)
   const { brechas } = await leerIndice()
   const pagina: Entrada[] = []
   let total = 0
@@ -214,7 +214,7 @@ export async function buscar(argumentos: Record<string, unknown>, site: URL) {
     if (desde && b.fecha < desde) break
     if (hasta && b.fecha > hasta) continue
     if (riesgo && b.riesgo !== riesgo) continue
-    if (letraDato && !b.letras.includes(letraDato)) continue
+    if (categoria && !expone(b.letras, categoria)) continue
     if (empresa.length && !contiene(nombreDe(b), empresa)) continue
     if (datos.length && !contiene(datosDe(b), datos)) continue
     if (total++ < limite) pagina.push(b)

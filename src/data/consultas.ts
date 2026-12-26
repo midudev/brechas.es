@@ -1,20 +1,18 @@
 import { completarBrecha, leerDetalles, leerIndice, type Entrada, type Indice } from './almacen'
-import { categoriasDato, categoriaPorClave, claveDeCategoria } from './cruce'
-import { elegirIdioma, sectorLocal, nivel } from './idioma'
+import { categoriaPorClave, expone } from './categorias'
 import { contiene, normalizar, palabras } from './busqueda'
-import { filasBrechas, filasEmpresas } from './filas'
+import { filasBrechas, filasEmpresas, gruposExplorar } from './filas'
 import { sinResultados } from './sin-resultados'
 import {
   claveSector,
   contar,
   esInstitucion,
   ordenar,
-  ruta,
   textosListado,
   type Filtros,
   type Vista,
 } from './filtros'
-import { graves, riesgos, type Brecha, type Empresa, type Resumen } from './registro'
+import { graves, type Brecha, type Empresa, type Resumen } from './registro'
 
 export async function totales() {
   return (await leerIndice()).totales
@@ -57,54 +55,18 @@ export async function sectores() {
   return (await leerIndice()).sectores()
 }
 
-/** Los enlaces a las listas de cada año, riesgo, sector y dato, con lo que hay en ellas. Sin las vacías. */
-const gruposPorIndice = new WeakMap<Indice, Map<Vista, ReturnType<typeof agrupar>>>()
+const gruposPorIndice = new WeakMap<Indice, Map<Vista, string>>()
 
 export async function facetas(vista: Vista, ca = false) {
   const idx = await leerIndice(ca)
   let vistas = gruposPorIndice.get(idx)
   if (!vistas) gruposPorIndice.set(idx, (vistas = new Map()))
   let grupos = vistas.get(vista)
-  if (!grupos) vistas.set(vista, (grupos = agrupar(idx, vista, ca)))
-  return grupos
-}
-
-function agrupar(idx: Indice, vista: Vista, ca: boolean) {
-  const t = elegirIdioma(ca)
-  const porRiesgo = Map.groupBy(idx.brechas, (b) => b.riesgo)
-  const repetidas = idx.reiteradas()
-  const enlace = (texto: string, filtros: Filtros, brechas: Entrada[] = []) => ({
-    texto,
-    href: ruta(vista, filtros, ca),
-    total: contar(brechas)[vista],
-  })
-  const grupos = {
-    [t('Año', 'Any')]: idx.anios().map((anio) => enlace(anio, { anio }, idx.porAnio().get(anio))),
-    [t('Riesgo', 'Risc')]: riesgos.map((riesgo) =>
-      enlace(nivel(riesgo, ca), { riesgo }, porRiesgo.get(riesgo)),
-    ),
-    Sector: idx
-      .sectores()
-      .map((s) => enlace(sectorLocal(s, ca), { sector: claveSector(s) }, idx.porSector().get(s)))
-      .sort((a, b) => a.texto.localeCompare(b.texto, ca ? 'ca' : 'es')),
-    [t('Datos expuestos', 'Dades exposades')]: categoriasDato.map((categoria) =>
-      enlace(
-        ca ? categoria.ca : categoria.es,
-        { dato: claveDeCategoria(categoria) },
-        idx.brechas.filter((b) => b.letras.includes(categoria.letra)),
-      ),
-    ),
-    Historial: [
-      enlace(
-        t('Con más de una brecha', 'Amb més d’una bretxa'),
-        { reiteradas: true },
-        idx.brechas.filter((b) => repetidas.has(b.empresa)),
-      ),
-    ],
+  if (!grupos) {
+    grupos = gruposExplorar(vista, idx.sectores(), (filtros) => filtrarEn(idx, filtros), ca)
+    vistas.set(vista, grupos)
   }
-  return Object.entries(grupos).map(
-    ([titulo, enlaces]) => [titulo, enlaces.filter(({ total }) => total)] as const,
-  )
+  return grupos
 }
 
 /** Una URL con un sector que no existe debe dar 404. */
@@ -123,25 +85,28 @@ function textoDe(b: Entrada) {
   return texto
 }
 
-export async function filtrar(
+export async function filtrar(filtros: Filtros, ca = false) {
+  return filtrarEn(await leerIndice(ca), filtros)
+}
+
+function filtrarEn(
+  idx: Indice,
   { anio, riesgo, sector: clave, dato, reiteradas, q, orden }: Filtros,
-  ca = false,
-): Promise<Entrada[]> {
-  const idx = await leerIndice(ca)
+): Entrada[] {
   const buscadas = palabras(q)
   const sector = clave && idx.sectores().find((s) => claveSector(s) === clave)
-  const letra = dato && categoriaPorClave(dato)?.letra
+  const categoria = categoriaPorClave(dato)
   if (clave && !sector) return []
-  if (dato && !letra) return []
+  if (dato && !categoria) return []
   const origen = anio ? (idx.porAnio().get(anio) ?? []) : idx.brechas
-  if (!riesgo && !sector && !letra && !reiteradas && !buscadas.length) return ordenar(origen, orden)
+  if (!riesgo && !sector && !categoria && !reiteradas && !buscadas.length) return ordenar(origen, orden)
 
   const repetidas = reiteradas ? idx.reiteradas() : undefined
   const resultado = origen.filter(
     (b) =>
       (!riesgo || b.riesgo === riesgo) &&
       (!sector || idx.entidades.get(b.empresa)!.sector === sector) &&
-      (!letra || b.letras.includes(letra)) &&
+      (!categoria || expone(b.letras, categoria)) &&
       (!repetidas || repetidas.has(b.empresa)) &&
       (!buscadas.length || contiene(textoDe(b), buscadas)),
   )

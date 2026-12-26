@@ -12,28 +12,10 @@ interface Props {
   resumen?: string
 }
 const { vista, resumen } = Astro.props
-const grupos = await facetas(vista, ca)
 ---
 
 <section class="explorar" aria-labelledby="explorar">
   <h2 id="explorar">{t('Explora el registro', 'Explora el registre')}</h2>
   {resumen !== undefined && <p id="resumen-lista">{resumen}</p>}
-  <dl>
-    {grupos.map(([titulo, enlaces]) => (
-      <div>
-        <dt>{titulo}</dt>
-        <dd>
-          <ul>
-            {enlaces.map(({ texto, href, total }) => (
-              <li>
-                <a href={href}>
-                  {texto} <span>{total}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </dd>
-      </div>
-    ))}
-  </dl>
+  <dl id="facetas" set:html={await facetas(vista, ca)} />
 </section>

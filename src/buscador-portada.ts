@@ -1,4 +1,4 @@
-import { prepararMotor } from './cargar-motor'
+import { alVolver, prepararMotor } from './cargar-motor'
 
 // Script ligero de la portada: atajos, panel de filtros, envío a la URL canónica y carga diferida de la gráfica.
 // No importa filtros.ts para evitar un micro-chunk compartido (859 B) que forzaba 2 RTT en serie en / y /brechas/.
@@ -63,8 +63,7 @@ buscar.addEventListener('input', () => {
   precargar()
   espera = setTimeout(filtrarLista, 80)
 })
-// Sin motor no se ha buscado nada y la URL sigue siendo la de la portada.
-window.addEventListener('popstate', () => void motor?.then((m) => m.alVolver()))
+window.addEventListener('popstate', alVolver)
 
 buscador.addEventListener('submit', (event) => {
   event.preventDefault()

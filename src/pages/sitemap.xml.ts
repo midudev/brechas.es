@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro'
 import { brechas } from 'virtual:registro-estatico'
 import cve from '../data/cve.json'
-import { categoriasDato, claveDeCategoria } from '../data/cruce'
+import { categoriasDato, claveDeCategoria, expone } from '../data/categorias'
 import { detallar } from '../data/detalle'
 import { claveSector, esInstitucion, ruta, vistas } from '../data/filtros'
 import { enCa } from '../data/idioma'
@@ -26,7 +26,7 @@ export const GET: APIRoute = ({ site }) => {
     ...[...porRiesgo].map(([riesgo, filas]) => [{ riesgo }, filas] as const),
     ...[...porSector].map(([sector, filas]) => [{ sector }, filas] as const),
     ...categoriasDato.flatMap((categoria) => {
-      const filas = brechas.filter((b) => letras.get(b)!.includes(categoria.letra))
+      const filas = brechas.filter((b) => expone(letras.get(b)!, categoria))
       return filas.length ? ([[{ dato: claveDeCategoria(categoria) }, filas]] as const) : []
     }),
     [{ reiteradas: true }, brechas.filter((b) => porEmpresa.get(b.empresa)!.length > 1)] as const,

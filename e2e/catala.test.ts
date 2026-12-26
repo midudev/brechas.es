@@ -2,7 +2,7 @@ import { beforeAll, expect, test } from 'bun:test'
 import { enCa, sinIdioma } from '../src/data/idioma'
 import { fecha, avisoDel } from '../src/data/registro'
 import { aEntitat, de } from '../src/data/textos'
-import { categoriasDato, claveDeCategoria } from '../src/data/cruce'
+import { categoriasDato, claveDeCategoria } from '../src/data/categorias'
 import { leer, ruta } from '../src/data/filtros'
 import { $, abrir, delServidor, escribir, hasta } from './navegador'
 

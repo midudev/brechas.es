@@ -1,4 +1,4 @@
-import { categoriasDato, claveDeCategoria } from './cruce.ts'
+import { categoriasDato, claveDeCategoria, enClave } from './categorias.ts'
 import type { Riesgo } from './registro.ts'
 
 // Las claves y los identificadores del registro son estables. Solo se traducen los
@@ -63,13 +63,7 @@ export const sectoresCa = new Map(
 export const sectorLocal = (nombre: string, ca: boolean) =>
   ca ? (sectoresCa.get(nombre) ?? nombre) : nombre
 
-export const claveSector = (sector: string) =>
-  sector
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
+export const claveSector = enClave
 
 const filtrosCa: string[][] = [
   ['reiteradas', 'reiterades'],

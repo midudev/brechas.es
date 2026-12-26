@@ -31,6 +31,7 @@ El dominio principal es `https://brechas.es`. Cloudflare fuerza HTTPS y una regl
 La URL fija el idioma de la página. El castellano conserva sus rutas y el catalán empieza por `/ca/`. El selector de la cabecera permite cambiar de idioma en la misma ficha, guía o lista. Mantiene los filtros, el orden, la consulta y el fragmento de la URL. No usa cookies ni redirecciones por la configuración del navegador.
 
 - `src/data/idioma.ts` relaciona las rutas, los niveles de riesgo y los sectores de ambos idiomas. Mantén estables los identificadores de entidades y fichas. Para añadir un sector, traduce también su nombre y comprueba su filtro.
+- `src/data/categorias.ts` reúne los tipos de datos expuestos: su nombre y su clave en cada idioma y el valor de `dataType` en MCP. Lo usan el buscador, las URL, el sitemap, las tarjetas y «Mis empresas». Las letras de cada ficha las calcula `detallar` (`src/data/detalle.ts`).
 - La integración de `astro.config.mjs` reutiliza cada plantilla de página. Usa `idioma(Astro.url)`, `t(castellano, catalán)` y `enlace('/guias/')` para los textos y enlaces internos. Las páginas estáticas con parámetros eligen el registro con `esCa(routePattern)` en `getStaticPaths`. El Worker usa `leerIndice(ca)`. La búsqueda carga solo el índice del idioma de la página.
 - `Layout.astro` añade la URL canónica y los enlaces recíprocos de idioma. El sitemap contiene las dos versiones. Comprueba los enlaces, las imágenes sociales y el RSS con `bun run verificar http://localhost:4321` sobre una vista previa.
 - Las fichas comparten fechas, importes, identificadores, enlaces y tipos de datos expuestos. El buscador, las listas y las guías presentan los textos de cada idioma. Los nombres de las entidades, las descargas originales de la AEPD y los contratos de las API y de MCP se conservan.
@@ -73,7 +74,7 @@ Cada combinación de filtros tiene su propia URL, como `/brechas/2026/riesgo-alt
 
 Para comprobar el sitemap, las URL canónicas, las descripciones y los datos estructurados, usa `bun run verificar` con la URL del sitio como argumento.
 
-Los filtros son un formulario y los buscadores no lo envían. `src/components/Explorar.astro` enlaza desde la portada y las listas las de cada año, riesgo y sector, y resume la lista con `resumirLista` (`src/data/filtros.ts`), que también usa el buscador del navegador. Las fichas enlazan las brechas de su sector más cercanas en el tiempo.
+Los filtros son un formulario y los buscadores no lo envían. `src/components/Explorar.astro` enlaza desde la portada y las listas las de cada año, riesgo, sector y tipo de dato expuesto, y resume la lista con `resumirLista` (`src/data/filtros.ts`), que también usa el buscador del navegador. Las fichas enlazan las brechas de su sector más cercanas en el tiempo.
 
 Los títulos y las descripciones de las fichas se generan en `src/data/textos.ts`. Se elige la versión más completa que no pasa de 65 y 165 caracteres. Si una entidad nueva lleva artículo en una frase («del Ayuntamiento de…»), comprueba que `de()` reconoce la primera palabra de su nombre. `bun run verificar` falla si alguno se pasa o se repite.
 

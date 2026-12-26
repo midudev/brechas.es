@@ -78,7 +78,7 @@ for (const c of casos) if (c.revision > modificada) modificada = c.revision
           <Etiquetas porConfirmar={!!c.revisar} />
         </div>
         <h2>{c.titulo}</h2>
-        <p>{c.resumen}</p>
+        {casos.length > 1 && <p>{c.resumen}</p>}
         <p>{c.respuesta}</p>
         <span class="action">
           {t('Ver ficha y fuentes', 'Veure la fitxa i les fonts')} <Icon name="arrow" />
