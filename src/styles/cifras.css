@@ -41,6 +41,8 @@
 }
 .columnas > svg {
   display: block;
+  /* En un móvil, el último total sobresale unos píxeles. */
+  overflow: visible;
 }
 .cifras text {
   font: 12px var(--sans);

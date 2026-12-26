@@ -18,6 +18,7 @@ export function iniciarGraficas() {
   for (const grafica of document.querySelectorAll<HTMLElement>('.columnas')) {
     const columnas = [...grafica.querySelectorAll<SVGRectElement>('rect')]
     const unidad = grafica.dataset.u!
+    const huecos = Number(grafica.dataset.huecos)
     const lectura = grafica.querySelector('output')!
     const valor = document.createElement('strong')
     const mes = document.createElement('span')
@@ -45,14 +46,14 @@ export function iniciarGraficas() {
       valor.textContent = `${columna.dataset.v!} ${unidad}`
       mes.textContent = nombreMes(columna.dataset.m!)
       const anchoLectura = lectura.offsetWidth
-      const centro = ((activa + 0.5) / columnas.length) * anchoGrafica
+      const centro = ((activa + 0.5) / huecos) * anchoGrafica
       const x = Math.max(0, Math.min(anchoGrafica - anchoLectura, centro - anchoLectura / 2))
       lectura.style.transform = `translateX(${Math.round(x)}px)`
     }
     const acotar = (i: number) => Math.max(0, Math.min(columnas.length - 1, i))
     const seguir = (event: PointerEvent) => {
       if (!anchoGrafica) medir()
-      mostrar(acotar(Math.floor(((event.clientX - izquierdaGrafica) / anchoGrafica) * columnas.length)))
+      mostrar(acotar(Math.floor(((event.clientX - izquierdaGrafica) / anchoGrafica) * huecos)))
     }
     grafica.addEventListener('pointerenter', medir, { passive: true })
     grafica.addEventListener('pointermove', seguir, { passive: true })

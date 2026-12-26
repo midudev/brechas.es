@@ -1,15 +1,14 @@
 ---
 import { portadaAepd } from 'virtual:aepd-portada'
 import Externo from './Externo.astro'
-import { deMes, nombreMes, millones, numero, porcentaje } from '../data/aepd-formato'
+import { deMes, nombreMes, millones, numero, porcentaje, tramoAnual } from '../data/aepd-formato'
 import { idioma } from '../data/idioma'
 
 const { ca, t } = idioma(Astro.url)
 const mes = nombreMes(portadaAepd.mes, 'largo', ca)
-const mesSolo = nombreMes(portadaAepd.mes, 'mes', ca)
+const tramo = tramoAnual(portadaAepd.mes, ca)
 const anteriorMesSolo = nombreMes(portadaAepd.anterior, 'mes', ca)
 const {
-  year,
   previo,
   recibidas,
   variacion,
@@ -39,12 +38,18 @@ const {
   </div>
   <div>
     <dt>
-      {t('notificaciones de enero a', 'notificacions de gener a')} {mesSolo} {t('de', 'del')} {year}
-      <small>
-        <b>{numero(totalPrevio)}</b> {t('en todo', 'durant tot el')} {previo}
-      </small>
+      {tramo ? (
+        <>
+          {t('notificaciones', 'notificacions')} {tramo}
+          <small>
+            <b>{numero(totalPrevio)}</b> {t('en todo', 'durant tot el')} {previo}
+          </small>
+        </>
+      ) : (
+        t(`notificaciones en todo ${previo}`, `notificacions durant tot el ${previo}`)
+      )}
     </dt>
-    <dd>{numero(totalActual)}</dd>
+    <dd>{numero(tramo ? totalActual : totalPrevio)}</dd>
   </div>
   <div>
     <dt>

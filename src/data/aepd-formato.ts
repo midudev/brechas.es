@@ -15,6 +15,25 @@ export const totalAnual = ({ mensual, anual }: SerieBase, year: string) =>
     .filter(({ periodo }) => periodo.startsWith(year))
     .reduce((total, { valor }) => total + valor, 0)
 
+// En un móvil de 360 px, los totales de seis cifras de más años se pisan.
+const maximoAnios = 7
+
+/**
+ * Los meses que dibuja una gráfica y los huecos de su eje. Llega siempre a diciembre: si acabara en el último
+ * mes, en enero no cabría el rótulo del año nuevo.
+ */
+export function ejeMensual<P extends Punto>(serie: P[]) {
+  const [anio, mes] = serie.at(-1)!.periodo.split('-').map(Number)
+  const mensual = serie.filter(({ periodo }) => Number(periodo.slice(0, 4)) > anio - maximoAnios)
+  return { mensual, huecos: mensual.length + 12 - mes }
+}
+
+/** Cuántas veces el total del año anterior, si ya lo supera. En enero saldría «×0». */
+export function vecesAnterior(serie: SerieBase, year: string) {
+  const veces = totalAnual(serie, year) / totalAnual(serie, String(Number(year) - 1))
+  return veces > 1 ? veces : undefined
+}
+
 export const ciber = 'Ciberincidente: '
 export const ordenar = (tabla: Tabla) => Object.entries(tabla).sort((a, b) => b[1] - a[1])
 
@@ -39,6 +58,14 @@ const cat = formatos('ca-ES')
 export function nombreMes(mes: string, formatoMes: keyof typeof es = 'largo', ca = false) {
   return (ca ? cat : es)[formatoMes].format(new Date(mes + '-01T12:00:00Z'))
 }
+
+/** «de enero a noviembre de 2026». En enero no hay tramo: el acumulado es el del propio mes. */
+export const tramoAnual = (mes: string, ca = false) =>
+  mes.endsWith('-01')
+    ? undefined
+    : ca
+      ? `de gener a ${nombreMes(mes, 'mes', true)} del ${mes.slice(0, 4)}`
+      : `de enero a ${nombreMes(mes, 'mes')} de ${mes.slice(0, 4)}`
 
 /** Para las referencias «de novembre», «d’agost» o «d’octubre del 2026». */
 export const deMes = (mes: string) => (/^[ao]/.test(mes) ? 'd’' : 'de ') + mes
