@@ -1,4 +1,5 @@
 import { categoriaPorClave, claveDeCategoria } from './categorias.ts'
+import { esc } from './html.ts'
 import { claveSector, elegirIdioma, localizar, nivel, sectorLocal, esCa } from './idioma.ts'
 import { articleData, fecha, riesgos, type Distintivos, type Resumen, type Riesgo } from './registro.ts'
 import { de, elegir, limites, porRiesgo } from './textos.ts'
@@ -103,7 +104,7 @@ export function cabecera(filtros: Filtros, ca = false) {
   const { orden } = filtros
   const segunRiesgo = orden === 'mayor-riesgo' || orden === 'menor-riesgo'
   const enlace = (texto: string, clases: string, siguiente: Orden | undefined, etiqueta: string) =>
-    `<a class="orden${clases}" href="${ruta('brechas', { ...filtros, orden: siguiente }, ca).replaceAll('&', '&amp;')}" aria-label="${etiqueta}">${texto} <span class="ic ic-down ic-14" aria-hidden="true"></span></a>`
+    `<a class="orden${clases}" href="${esc(ruta('brechas', { ...filtros, orden: siguiente }, ca))}" aria-label="${etiqueta}">${texto} <span class="ic ic-down ic-14" aria-hidden="true"></span></a>`
   const columnaFecha = segunRiesgo
     ? enlace(
         t('Fecha', 'Data'),
