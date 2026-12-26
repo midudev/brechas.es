@@ -54,6 +54,9 @@ body.anuario[data-escena='cap-7'] {
   --suave: color-mix(in srgb, currentColor 12%, transparent);
   --translucido: color-mix(in srgb, currentColor 33%, transparent);
 }
+.anuario .skip {
+  color: var(--letra);
+}
 .anuario #contenido {
   padding: 0;
 }
