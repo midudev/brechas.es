@@ -1,7 +1,8 @@
 import { beforeAll, expect, test } from 'bun:test'
+import { join } from 'node:path'
 import { anuario } from '../src/data/anuario'
 import { huellaAnual } from '../src/data/huella-anual'
-import { $, abrir, delServidor } from './navegador'
+import { $, abrir, assets, delServidor } from './navegador'
 
 beforeAll(() => abrir('/2026/#cap-2'))
 
@@ -153,4 +154,21 @@ test('el gráfico de riesgo agrupa los trazos por nivel y la portada conserva el
     expect([...trazos].filter((p) => p.getAttribute('color') === color)).toHaveLength(cantidad)
     expect($('#cap-1 use[href="' + id + '"]').getAttribute('stroke')).toBe('currentColor')
   })
+})
+
+test('«Saltar al contenido» cambia de color con el texto de cada capítulo', async () => {
+  // happy-dom no descarga el CSS: se añade el de la compilación.
+  for (const hoja of document.querySelectorAll('link[rel="stylesheet"]')) {
+    const estilo = document.createElement('style')
+    estilo.textContent = await Bun.file(join(assets, hoja.getAttribute('href')!)).text()
+    document.head.append(estilo)
+  }
+  const color = (selector: string) => getComputedStyle($(selector)).color
+  const colores = new Set<string>()
+  for (let n = 1; n <= 8; n++) {
+    document.body.dataset.escena = 'cap-' + n
+    expect(color('.skip')).toBe(color('#contenido'))
+    colores.add(color('.skip'))
+  }
+  expect([...colores].sort()).toEqual(['#25194a', '#fff8f1'])
 })
