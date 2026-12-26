@@ -33,7 +33,9 @@ addEventListener('activate', (e) => {
       for (const clave of await caches.keys())
         if (clave.startsWith('sin-conexion-') && clave !== cache) await caches.delete(clave)
       // La página se pide a la vez que arranca el service worker, para no retrasarla.
-      await registration.navigationPreload?.enable()
+      // En Firefox, si la precarga falla, sale su página de error en lugar de la nuestra
+      const precarga = registration.navigationPreload
+      await (navigator.userAgent.includes('Firefox/') ? precarga?.disable() : precarga?.enable())
       await clients.claim()
     })(),
   )
@@ -50,9 +52,13 @@ addEventListener('fetch', (e) => {
   if (request.method !== 'GET') return
   if (request.mode === 'navigate')
     e.respondWith(
-      (async () => (await e.preloadResponse) || fetch(request))().catch((error) => guardado(/^\\/ca(?:\\/|$)/.test(new URL(request.url).pathname) ? catala : pagina, error)),
+      Promise.race([
+        (async () => (await e.preloadResponse) || fetch(request))(),
+        // Durante los partidos, algunos operadores dejan la conexión colgada
+        new Promise((_, rechazar) => setTimeout(rechazar, 10000)),
+      ]).catch((error) => guardado(/^\\/ca(?:\\/|$)/.test(new URL(request.url).pathname) ? catala : pagina, error)),
     )
   else if (/^\\/_astro\\/.+\\.(css|woff2)$/.test(new URL(request.url).pathname))
-    e.respondWith(fetch(request).catch((error) => guardado(request, error)))
+    e.respondWith(guardado(request).catch(() => fetch(request)))
 })
 `
