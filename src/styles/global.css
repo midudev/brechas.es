@@ -228,6 +228,45 @@ button:hover {
   color: var(--ink);
   background: var(--pulsado);
 }
+/* Barra de scroll del menú: fina, sin carril y dentro del margen derecho. Su hueco está siempre y se resta
+   del margen (--barra), así que el contenido no se mueve al aparecer. Se reserva con overflow: scroll porque
+   Safari da a scrollbar-gutter el ancho de la del sistema. En pantallas táctiles, la del sistema. */
+.lateral,
+#menu {
+  --barra: 0px;
+  --scroll: auto;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .lateral,
+  #menu {
+    scrollbar-width: thin;
+    scrollbar-color: var(--borde-fuerte) transparent;
+  }
+}
+@supports selector(::-webkit-scrollbar) {
+  @media (pointer: fine) {
+    .lateral,
+    #menu {
+      --barra: 10px;
+      --scroll: scroll;
+    }
+    :is(.lateral, #menu)::-webkit-scrollbar {
+      width: var(--barra);
+      background: transparent;
+    }
+    :is(.lateral, #menu)::-webkit-scrollbar-track {
+      margin-block: 6px;
+    }
+    :is(.lateral, #menu)::-webkit-scrollbar-thumb {
+      border: 3px solid transparent;
+      border-radius: 99px;
+      background: var(--borde-fuerte) padding-box;
+    }
+    :is(.lateral, #menu)::-webkit-scrollbar-thumb:is(:hover, :active) {
+      background-color: var(--muted);
+    }
+  }
+}
 /* Menú principal: cajón a la derecha en el móvil y columna fija a la izquierda en escritorio. */
 .abrir-menu,
 .cerrar-menu {
@@ -241,7 +280,8 @@ button:hover {
 .cerrar-menu {
   position: absolute;
   top: 12px;
-  right: 20px;
+  /* Con menos de 11 px, su margen negativo se saldría del menú y habría scroll horizontal. */
+  right: max(11px, 20px - var(--barra));
 }
 #menu {
   inset: 0 0 0 auto;
@@ -249,11 +289,11 @@ button:hover {
   height: 100dvh;
   max-height: none;
   margin: 0;
-  padding: 22px 14px calc(24px + env(safe-area-inset-bottom));
+  padding: 22px calc(14px - var(--barra)) calc(24px + env(safe-area-inset-bottom)) 14px;
   border: 0;
   color: var(--ink);
   background: var(--alza);
-  overflow-y: auto;
+  overflow-y: var(--scroll);
   overscroll-behavior: contain;
 }
 #menu:popover-open {
@@ -436,10 +476,10 @@ button:hover {
     width: 240px;
     height: auto;
     margin: 0;
-    padding: 26px 12px 20px;
+    padding: 26px calc(12px - var(--barra)) 20px 12px;
     border-right: 1px solid var(--line);
     background: var(--papel);
-    overflow-y: auto;
+    overflow-y: var(--scroll);
   }
   .lateral .brand {
     margin: 0 10px 28px;
@@ -447,7 +487,7 @@ button:hover {
   #idioma {
     position: absolute;
     top: 78px;
-    right: 16px;
+    right: calc(16px - var(--barra));
     min-height: 34px;
     margin: 0;
     font-size: 13px;
