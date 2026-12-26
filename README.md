@@ -8,7 +8,7 @@ Registro público de brechas de seguridad y exposición de datos personales en E
 
 ## Qué incluye
 
-- **Registro:** brechas y empresas con buscador y filtros por año y riesgo. Los [criterios](https://brechas.es/criterios/) explican cómo se verifican los casos.
+- **Registro:** brechas, empresas e instituciones con buscador y filtros por año, riesgo, sector, tipo de dato y entidades con más de una brecha. Los [criterios](https://brechas.es/criterios/) explican cómo se verifican los casos.
 - **Estadísticas:** los informes mensuales de la Agencia Española de Protección de Datos (AEPD), con descarga en CSV y JSON.
 - **Telegram:** el canal [@brechas_es](https://t.me/brechas_es) avisa de las nuevas brechas.
 - **RSS** en [castellano](https://brechas.es/rss.xml) y [catalán](https://brechas.es/ca/rss.xml) para seguir las nuevas fichas desde un lector.

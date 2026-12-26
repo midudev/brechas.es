@@ -6,7 +6,7 @@ La web está hecha con Astro y se ejecuta en un Worker de Cloudflare. Las fichas
 
 Con Bun 1.5.0 y Node 26 (`cf` no funciona sobre Bun, y los scripts y Astro se ejecutan con Node), instala con `bun install`, crea la base de datos local con `bun run datos` y arranca con `bun run dev`. El desarrollo local usa almacenamiento simulado de Cloudflare. Antes de publicar, ejecuta `bun run check` y `bun run verificar`.
 
-Formatea el código con `bun fmt` y revísalo con `bun lint`. La configuración de ambos está en `bunfig.toml`. Bun no formatea ni analiza los archivos `.astro`: sus tipos se comprueban con `bun run check`.
+Formatea el código con `bun fmt` y revísalo con `bun lint`. El formato se configura en `bunfig.toml` y `bun lint` usa sus reglas por defecto. Bun no formatea ni analiza los archivos `.astro`: sus tipos se comprueban con `bun run check`.
 
 Los `overrides` de `package.json` mantienen corregidas las dependencias de selectores y DOM de SVGO. Cuando Astro incorpore una versión de SVGO que ya las incluya, retira esos ajustes y comprueba `bun audit`, la compilación y la prueba de selectores SVG de `e2e/seguridad.test.ts`.
 
@@ -56,7 +56,7 @@ Los recuentos se calculan en `src/data/anuario.ts`. El caso de Yotpo es una sele
 
 La portada, las listas, el formulario y los errores 404 se generan en el Worker. El resto de páginas, como las fichas, el RSS y el sitemap, son estáticas y solo cambian al desplegar. El CSS se carga desde el propio sitio. La compilación calcula los hashes de los scripts de tema y transiciones. Las páginas estáticas solo autorizan el tema en `_headers`. El Worker autoriza además las transiciones en la portada y los listados. Los fragmentos de `X-Parcial` bloquean todos los scripts.
 
-`src/data/almacen.ts` lee el registro entero de D1 una sola vez por versión y lo guarda en memoria y en la caché de Cloudflare, en dos copias: el índice para las listas y los textos largos para las fichas y el MCP. Las páginas y las búsquedas filtran esas copias con las funciones de `src/data/consultas.ts`, sin más consultas. La versión es la última migración aplicada: cada cinco minutos se comprueba en segundo plano leyendo una fila (quince como máximo si no hay visitas). Las copias duran una semana y un despliegue no las renueva, así que un cambio hecho en D1 sin una migración puede tardar ese tiempo en verse. Si cambias la estructura de las copias, sube `formato`.
+`src/data/almacen.ts` guarda el registro entero en memoria y en la caché de Cloudflare, en dos copias por versión: el índice para las listas y los textos largos para las fichas y el MCP. Si no están ahí, las lee de KV, donde las publica `bun run datos --remoto`, y solo si faltan consulta D1. Las páginas y las búsquedas filtran esas copias con las funciones de `src/data/consultas.ts`, sin más consultas. La versión es la última migración aplicada: cada cinco minutos se comprueba en segundo plano en KV o, si no está, leyendo una fila de D1 (quince como máximo si no hay visitas). Las copias de la caché duran una semana y las de KV no caducan. Un despliegue no las renueva, así que un cambio hecho en D1 sin una migración no se ve mientras KV tenga la copia de esa versión. Si cambias la estructura de las copias, sube `formato` y cambia sus claves de KV (`datos-i3:` y `datos-d:`) en ese archivo y en `scripts/datos.mjs`.
 
 El HTML se guarda por versión de los datos y por despliegue: la portada, un día, y el resto, una semana.
 
@@ -76,11 +76,11 @@ Para comprobar el sitemap, las URL canónicas, las descripciones y los datos est
 
 Los filtros son un formulario y los buscadores no lo envían. `src/components/Explorar.astro` enlaza desde la portada y las listas las de cada año, riesgo, sector y tipo de dato expuesto, y resume la lista con `resumirLista` (`src/data/filtros.ts`), que también usa el buscador del navegador. Las fichas enlazan las brechas de su sector más cercanas en el tiempo.
 
-Los títulos y las descripciones de las fichas se generan en `src/data/textos.ts`. Se elige la versión más completa que no pasa de 65 y 165 caracteres. Si una entidad nueva lleva artículo en una frase («del Ayuntamiento de…»), comprueba que `de()` reconoce la primera palabra de su nombre. `bun run verificar` falla si alguno se pasa o se repite.
+Los títulos y las descripciones de las fichas se generan en `src/data/textos.ts`. Se elige la versión más completa que no pasa de 60 y 155 caracteres (`limites`). Si una entidad nueva lleva artículo en una frase («del Ayuntamiento de…»), comprueba que `de()` reconoce la primera palabra de su nombre. `bun run verificar` falla si alguno se pasa o se repite.
 
-Las fuentes WOFF2 de `src/fonts` son subconjuntos de Inter y Source Serif 4 con [licencia OFL](src/fonts/OFL.txt). Están incluidos en el repositorio y incluyen los caracteres del castellano y el catalán, como la ç y el punto medio de «l·l», y otras letras de Europa occidental, como la ô o la ß. `bun run verificar` avisa si el registro usa alguno que falte. La cursiva solo incluye las letras de los textos de ayuda de los campos: si cambias esos textos, comprueba que se ven bien.
+Las fuentes WOFF2 de `src/fonts` son subconjuntos de Inter y Source Serif 4 con [licencia OFL](src/fonts/OFL.txt). Están en el repositorio e incluyen los caracteres del castellano y el catalán, como la ç y el punto medio de «l·l», y otras letras de Europa occidental, como la ô o la ß. `bun run verificar` avisa si el registro usa alguno que falte.
 
-Para que pesen menos, la serif solo conserva los ejes de peso (400–700) y de tamaño óptico (20–60), y la sans, las cifras tabulares y las variantes de `- ( ) : ; + –` junto a mayúsculas y números. Si usas otra función tipográfica, como las fracciones, hay que volver a generar el archivo desde la fuente original.
+Para que pesen menos, solo conservan el eje de peso (400–600 en la serif y 400–700 en la sans) y, en la sans, las cifras tabulares. Si usas otra función tipográfica, como las fracciones, hay que volver a generar el archivo desde la fuente original.
 
 Los colores están en `:root` de `src/styles/global.css`, con `light-dark(claro, oscuro)`. Usa esas variables en lugar de colores sueltos y mira cada cambio en los dos temas. El tema lo elige el script de `src/data/tema.ts`, que va dentro del HTML: su hash se añade a la política de seguridad en la compilación.
 
