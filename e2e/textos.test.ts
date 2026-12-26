@@ -30,6 +30,7 @@ test('las listas añaden el país al título para los buscadores, salvo en las b
   const pagina = (filtros: Parameters<typeof textosListado>[1]) =>
     textosListado('brechas', filtros, ['Salud'], recuento).pagina
   expect(pagina({ sector: 'salud' })).toBe('Brechas de seguridad del sector Salud en España')
+  expect(pagina({ dato: 'salud' })).toBe('Brechas de seguridad con Salud')
   expect(pagina({ anio: '2026', riesgo: 'Alto' })).toBe('Brechas de seguridad de riesgo alto en 2026')
   expect(pagina({ q: 'dni' })).toBe('Todas las brechas de seguridad con «dni»')
 })

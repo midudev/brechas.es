@@ -36,7 +36,9 @@ const [{ brechas, empresas, sectores, recuento, titulo, pagina, total, descripci
             ? { riesgo: filtros.riesgo }
             : filtros.sector
               ? { sector: filtros.sector }
-              : { reiteradas: filtros.reiteradas },
+              : filtros.dato
+                ? { dato: filtros.dato }
+                : { reiteradas: filtros.reiteradas },
     )
   }
   description={descripcion}

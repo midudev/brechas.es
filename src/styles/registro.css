@@ -227,6 +227,7 @@
 }
 .selects {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
 .selects label {
@@ -264,6 +265,9 @@
 }
 .selects #sector {
   width: 208px;
+}
+.selects #dato {
+  width: 222px;
 }
 .selects select:hover {
   border-color: light-dark(#aba9a6, #6b6660);
@@ -525,6 +529,17 @@ input[type='checkbox'] {
   /* Deja sitio a las tres pestañas. */
   .tools {
     gap: 18px;
+  }
+  /* Con los cuatro selectores, dos filas de dos en lugar de dejar uno solo debajo. */
+  .selects {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .selects select,
+  .selects #year,
+  .selects #sector,
+  .selects #dato {
+    width: 100%;
   }
   .search input {
     width: 150px;
@@ -968,11 +983,9 @@ input[type='checkbox'] {
   .selects label {
     min-width: 0;
   }
-  .selects label:last-child {
-    grid-column: 1 / -1;
-  }
   .selects #year,
   .selects #sector,
+  .selects #dato,
   .selects select {
     width: 100%;
     padding: 0 27px 0 32px;
@@ -1010,7 +1023,8 @@ input[type='checkbox'] {
   }
   .selects select,
   .selects #year,
-  .selects #sector {
+  .selects #sector,
+  .selects #dato {
     font-size: 12px;
     padding: 0 22px 0 26px;
   }
@@ -1030,7 +1044,8 @@ input[type='checkbox'] {
   }
   .selects select,
   .selects #year,
-  .selects #sector {
+  .selects #sector,
+  .selects #dato {
     padding-left: 9px;
   }
   .search input::placeholder {

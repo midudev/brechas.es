@@ -1,5 +1,7 @@
 import { env, waitUntil } from 'cloudflare:workers'
+import { detallar } from './detalle'
 import { contar, type Recuento } from './filtros'
+import { leerDatos } from './guias'
 import { slug, type Brecha, type Distintivos, type Empresa, type Resumen, type Riesgo } from './registro'
 
 // El registro cabe en memoria y solo cambia con las migraciones. Se lee entero una vez por versión y
@@ -12,6 +14,8 @@ export interface Entidad extends Distintivos {
 }
 
 export interface Entrada extends Resumen {
+  /** Letras de los datos expuestos, como «dneo». Ver cruzables en cruce.ts. */
+  letras: string
   revision: string
   slug: string
   fechaMs: number
@@ -70,6 +74,7 @@ type FilaIndice = [
   resumenCa: string,
   tituloCa: string,
   datosCa: string,
+  letras: string,
 ]
 type FilaDetalle = [id: string, hechos: string, respuesta: string, consejo: string]
 type FilaFuente = [id: string, titulo: string, url: string]
@@ -93,13 +98,13 @@ interface Comprobacion {
 
 const intervaloSuave = 5 * 60_000
 const intervaloDuro = 15 * 60_000
-const formato = '2'
+const formato = '3'
 const alfabeticoEs = new Intl.Collator('es').compare
 const alfabeticoCa = new Intl.Collator('ca').compare
 const ultimaMigracion =
   "SELECT id || ' ' || applied_at version FROM d1_migrations ORDER BY id DESC LIMIT 1"
 const sqlBrechas = `SELECT b.rowid, b.empresa, b.fecha, b.riesgo, b.resumen, b.titulo, b.hechos, b.datos, b.respuesta,
-    b.consejo, b.revision, b.revisar, r.ca resumenCa, t.ca tituloCa, d.ca datosCa
+    b.consejo, b.revision, b.revisar, b.expuestos, r.ca resumenCa, t.ca tituloCa, d.ca datosCa
    FROM brechas b
    LEFT JOIN traducciones r ON r.original = b.resumen
    LEFT JOIN traducciones t ON t.original = b.titulo
@@ -217,6 +222,7 @@ export async function version() {
 
 type FilaBrechaDB = Omit<Brecha, keyof Distintivos | 'nombre' | 'fuentes'> & {
   rowid: number
+  expuestos: string
   resumenCa: string | null
   tituloCa: string | null
   datosCa: string | null
@@ -276,6 +282,7 @@ function cargarDesdeDB() {
           b.resumenCa ?? b.resumen,
           b.tituloCa ?? b.titulo,
           b.datosCa ?? b.datos,
+          detallar(b.datos, leerDatos(b.expuestos)),
         ]),
       }
       const detalle: CopiaDetalle = {
@@ -338,6 +345,7 @@ function construirIndice(copia: CopiaIndice, ca = false): Indice {
       resumenCa,
       tituloCa,
       datosCa,
+      letras,
     ] = copia.b[i]
     const entidad = entidades.get(empresa)!
     const id = empresa + '-' + fecha
@@ -353,6 +361,7 @@ function construirIndice(copia: CopiaIndice, ca = false): Indice {
       resumen: ca ? resumenCa : resumen,
       titulo: ca ? tituloCa : titulo,
       datos: ca ? datosCa : datos,
+      letras,
       revision,
       revisar,
       slug: id,
@@ -464,7 +473,7 @@ function construirDetalles(copia: CopiaDetalle): Detalles {
 async function obtenerCopiaIndice(actual: string): Promise<CopiaIndice> {
   const enCache = await recuperar<CopiaIndice>('i:' + actual)
   if (enCache) return enCache
-  const enKv = await recuperarKV<CopiaIndice>('i2:' + actual)
+  const enKv = await recuperarKV<CopiaIndice>('i3:' + actual)
   if (enKv) {
     guardar('i:' + actual, enKv)
     return enKv

@@ -1,6 +1,8 @@
 import type { APIRoute } from 'astro'
 import { brechas } from 'virtual:registro-estatico'
 import cve from '../data/cve.json'
+import { categoriasDato, claveDeCategoria } from '../data/cruce'
+import { detallar } from '../data/detalle'
 import { claveSector, esInstitucion, ruta, vistas } from '../data/filtros'
 import { enCa } from '../data/idioma'
 import { datos, datosConGuia } from '../data/guias'
@@ -18,10 +20,15 @@ export const GET: APIRoute = ({ site }) => {
   const porAnio = Map.groupBy(brechas, (b) => b.fecha.slice(0, 4))
   const porRiesgo = Map.groupBy(brechas, (b) => b.riesgo)
   const porSector = Map.groupBy(brechas, (b) => claveSector(b.sector))
+  const letras = new Map(brechas.map((b) => [b, detallar(b.datosOriginales, b.expuestos)] as const))
   const combinaciones = [
     ...[...porAnio].map(([anio, filas]) => [{ anio }, filas] as const),
     ...[...porRiesgo].map(([riesgo, filas]) => [{ riesgo }, filas] as const),
     ...[...porSector].map(([sector, filas]) => [{ sector }, filas] as const),
+    ...categoriasDato.flatMap((categoria) => {
+      const filas = brechas.filter((b) => letras.get(b)!.includes(categoria.letra))
+      return filas.length ? ([[{ dato: claveDeCategoria(categoria) }, filas]] as const) : []
+    }),
     [{ reiteradas: true }, brechas.filter((b) => porEmpresa.get(b.empresa)!.length > 1)] as const,
   ]
   const ultima = reciente(brechas)

@@ -47,6 +47,14 @@ describe('búsqueda de /mcp', () => {
     expect(await empresas({ company: 'forus', affectedData: 'DNI pasaporte' })).toEqual([])
     expect(await empresas({ company: 'ayuntamiento forus' })).toEqual([])
   })
+
+  test('filtra por categoría de dato con dataType', async () => {
+    expect(await empresas({ company: 'forus', dataType: 'bank-account' })).toEqual(['Forus'])
+    expect(await empresas({ company: 'forus', dataType: 'health' })).toEqual([])
+    expect(await empresas({ company: 'forus', dataType: 'dni-or-passport' })).toEqual(['Forus'])
+    expect((await buscar({ dataType: 'salud' })).isError).toBe(true)
+    expect((await buscar({ dataType: 'bank-account', affectedData: 'DNI IBAN' })).isError).not.toBe(true)
+  })
 })
 
 describe('/mcp sirve para consultar, no para copiar el registro', () => {

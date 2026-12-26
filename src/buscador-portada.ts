@@ -11,6 +11,7 @@ const filtros = [...panel.querySelectorAll<HTMLSelectElement>('select')]
 const year = campo<HTMLSelectElement>('year')
 const risk = campo<HTMLSelectElement>('risk')
 const sector = campo<HTMLSelectElement>('sector')
+const dato = campo<HTMLSelectElement>('dato')
 const reiteradas = campo<HTMLInputElement>('repite')
 
 const ir = () => {
@@ -22,6 +23,7 @@ const ir = () => {
     /^20\d\d$/.test(year.value) && year.value,
     risk.value && (ca ? 'risc-' : 'riesgo-') + clave(risk),
     sector.value && 'sector-' + clave(sector),
+    dato.value && (ca ? 'dada-' : 'dato-') + clave(dato),
     reiteradas.checked && (ca ? 'reiterades' : 'reiteradas'),
   ]
   const q = buscar.value.trim().slice(0, 100)

@@ -20,8 +20,10 @@ import {
   riesgos,
   slug,
 } from '../src/data/registro.ts'
+import { categoriasDato, claveDeCategoria } from '../src/data/cruce.ts'
+import { detallar } from '../src/data/detalle.ts'
 import { claveSector, contar as contarListas, ruta } from '../src/data/filtros.ts'
-import { datos, datosConGuia } from '../src/data/guias.ts'
+import { datos, datosConGuia, leerDatos } from '../src/data/guias.ts'
 import { guias } from '../src/data/guias-textos.ts'
 
 const sha1 = (partes) => {
@@ -214,6 +216,10 @@ export async function tarjetas({ dir, registro }) {
     }
   }
 
+  const letrasPorSlug = new Map(
+    registro.brechas.map((b) => [slug(b), detallar(b.datos, leerDatos(b.expuestos))]),
+  )
+
   function componer(brechas, ca) {
     const t = elegirIdioma(ca)
     const contar = (casos) =>
@@ -310,6 +316,20 @@ export async function tarjetas({ dir, registro }) {
             contar(casos),
           ),
           ...listas({ sector }, 'del sector ' + sectorLocal(nombre, ca), casos),
+        ]
+      }),
+      ...categoriasDato.flatMap((categoria) => {
+        const casos = brechas.filter((b) => letrasPorSlug.get(slug(b)).includes(categoria.letra))
+        if (!casos.length) return []
+        const dato = claveDeCategoria(categoria)
+        const detalle = t('con ', 'amb ') + (ca ? categoria.ca : categoria.es)
+        return [
+          resumen(
+            ruta('brechas', { dato }),
+            t('Brechas de seguridad ', 'Bretxes de seguretat ') + detalle,
+            contar(casos),
+          ),
+          ...listas({ dato }, detalle, casos),
         ]
       }),
       ...[brechas.filter((b) => historial.get(b.empresa).length > 1)].flatMap((casos) => [

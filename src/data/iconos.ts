@@ -6,6 +6,7 @@ export const icons = {
   calendar: 'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM3 10h18M8 3v4m8-4v4',
   risk: 'M12 3 3.5 6v5c0 5 4 9 8.5 10 4.5-1 8.5-5 8.5-10V6L12 3ZM12 8.5v4m0 3h.01',
   sector: 'M4 8h16v11H4ZM9 8V5h6v3M4 13h16',
+  dato: 'M5 4h14v16H5ZM8 8h8M8 12h8M8 16h5',
   sliders:
     'M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z',
   pendiente:

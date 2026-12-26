@@ -1,3 +1,4 @@
+import { categoriaPorClave, claveDeCategoria } from './cruce.ts'
 import { claveSector, elegirIdioma, localizar, nivel, sectorLocal, esCa } from './idioma.ts'
 import { articleData, fecha, riesgos, type Distintivos, type Resumen, type Riesgo } from './registro.ts'
 import { de, elegir, limites, porRiesgo } from './textos.ts'
@@ -13,6 +14,8 @@ export interface Filtros {
   riesgo?: Riesgo
   /** Clave del sector, como «administracion». */
   sector?: string
+  /** Clave del dato expuesto, como «dni-o-pasaporte». */
+  dato?: string
   reiteradas?: boolean
   q?: string
   orden?: Orden
@@ -32,7 +35,7 @@ const esAnio = (valor?: string | null) => /^20\d\d$/.test(valor ?? '')
 
 export function ruta(
   vista: Vista,
-  { anio, riesgo, sector, reiteradas, q, orden }: Filtros = {},
+  { anio, riesgo, sector, dato, reiteradas, q, orden }: Filtros = {},
   ca = false,
 ) {
   const partes = [
@@ -40,6 +43,7 @@ export function ruta(
     anio,
     riesgo && 'riesgo-' + clave(riesgo),
     sector && 'sector-' + sector,
+    dato && 'dato-' + dato,
     reiteradas && 'reiteradas',
   ]
   const query = new URLSearchParams()
@@ -57,9 +61,11 @@ export function leer(camino: string | undefined, query: URLSearchParams): Filtro
   for (const parte of camino?.split('/').filter(Boolean) ?? []) {
     const riesgo = parte.startsWith('riesgo-') && riesgoDe(parte.slice(7))
     const sector = parte.startsWith('sector-') && parte.slice(7)
+    const dato = parte.startsWith('dato-') && categoriaPorClave(parte.slice(5))
     if (esAnio(parte) && !filtros.anio) filtros.anio = parte
     else if (riesgo && !filtros.riesgo) filtros.riesgo = riesgo
     else if (sector && esSector(sector) && !filtros.sector) filtros.sector = sector
+    else if (dato && !filtros.dato) filtros.dato = claveDeCategoria(dato)
     else if (parte === 'reiteradas' && !filtros.reiteradas) filtros.reiteradas = true
     else return null
   }
@@ -67,6 +73,8 @@ export function leer(camino: string | undefined, query: URLSearchParams): Filtro
   if (esAnio(query.get('anio'))) filtros.anio = query.get('anio')!
   filtros.riesgo = riesgoDe(query.get('riesgo')) ?? filtros.riesgo
   if (esSector(query.get('sector'))) filtros.sector = query.get('sector')!
+  const dato = categoriaPorClave(query.get('dato'))
+  if (dato) filtros.dato = claveDeCategoria(dato)
   filtros.reiteradas ||= query.has('reiteradas') || undefined
   return filtros
 }
@@ -76,7 +84,7 @@ export const esCanonica = (url: URL, vista: Vista, filtros: Filtros) => {
   const corte = destino.indexOf('?')
   return (
     url.pathname === (corte < 0 ? destino : destino.slice(0, corte)) &&
-    !['anio', 'riesgo', 'sector', 'reiteradas'].some((campo) => url.searchParams.has(campo)) &&
+    !['anio', 'riesgo', 'sector', 'dato', 'reiteradas'].some((campo) => url.searchParams.has(campo)) &&
     url.searchParams.get('q') !== ''
   )
 }
@@ -148,17 +156,19 @@ export function cabecera(filtros: Filtros, ca = false) {
 
 /** Los nombres de los sectores permiten escribirlos con sus tildes y mayúsculas. */
 export function describir(
-  { anio, riesgo, sector, reiteradas }: Filtros,
+  { anio, riesgo, sector, dato, reiteradas }: Filtros,
   vista: Vista,
   sectores: string[],
   ca = false,
 ) {
   const nombre = sector && (sectores.find((s) => claveSector(s) === sector) ?? sector)
+  const categoria = dato && categoriaPorClave(dato)
   if (ca)
     return [
       riesgo && 'de risc ' + nivel(riesgo, ca).toLowerCase(),
       anio && 'del ' + anio,
       nombre && 'del sector ' + sectorLocal(nombre, ca),
+      categoria && 'amb ' + categoria.ca,
       reiteradas && (vista === 'brechas' ? 'en entitats amb diversos casos' : 'en més d’una ocasió'),
     ]
       .filter(Boolean)
@@ -167,6 +177,7 @@ export function describir(
     riesgo && 'de riesgo ' + riesgo.toLowerCase(),
     anio && (riesgo ? 'en ' : 'de ') + anio,
     nombre && 'del sector ' + nombre,
+    categoria && 'con ' + categoria.es,
     reiteradas && (vista === 'brechas' ? 'en entidades con varios casos' : 'en más de una ocasión'),
   ]
     .filter(Boolean)
@@ -275,6 +286,8 @@ export function textosListado(
   )
   const enEspana = titulo + t(' en España', ' a Espanya')
   const pagina =
-    filtros.q || (filtros.anio && filtros.riesgo) || enEspana.length > limites.titulo ? titulo : enEspana
+    filtros.q || filtros.dato || (filtros.anio && filtros.riesgo) || enEspana.length > limites.titulo
+      ? titulo
+      : enEspana
   return { titulo, pagina, total, descripcion }
 }

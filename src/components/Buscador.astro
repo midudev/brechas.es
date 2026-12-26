@@ -2,6 +2,7 @@
 import { pestanas } from '../data/filas'
 import Icon from './Icon.astro'
 import { clave, claveSector, ruta, type Filtros, type Recuento, type Vista } from '../data/filtros'
+import { categoriasDato, claveDeCategoria } from '../data/cruce'
 import type { IconName } from '../data/iconos'
 import { riesgos } from '../data/registro'
 import { idioma, nivel as traducirNivel, sectorLocal } from '../data/idioma'
@@ -15,8 +16,8 @@ interface Props {
   filtros?: Filtros
 }
 const { vista, anios, sectores, recuento, filtros = {} } = Astro.props
-const { anio, riesgo, sector, reiteradas, q, orden } = filtros
-const activos = !!(anio || riesgo || sector || reiteradas)
+const { anio, riesgo, sector, dato, reiteradas, q, orden } = filtros
+const activos = !!(anio || riesgo || sector || dato || reiteradas)
 
 interface Grupo {
   /** id del desplegable, que también enlaza su fila de fichas. */
@@ -57,6 +58,18 @@ const grupos: Grupo[] = [
     elegido: sector ?? '',
     opciones: sectores.map((s) => ({ valor: claveSector(s), texto: sectorLocal(s, ca) }))
       .sort((a, b) => a.texto.localeCompare(b.texto, ca ? 'ca' : 'es')),
+  },
+  {
+    id: 'dato',
+    name: 'dato',
+    titulo: t('Dato expuesto', 'Dada exposada'),
+    icono: 'dato',
+    todos: t('Todos los datos', 'Totes les dades'),
+    elegido: dato ?? '',
+    opciones: categoriasDato.map((c) => ({
+      valor: claveDeCategoria(c),
+      texto: ca ? c.ca : c.es,
+    })),
   },
 ]
 const nivel = (o: Grupo['opciones'][number]) => o.nivel !== undefined && 'level' + o.nivel

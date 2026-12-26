@@ -8,19 +8,21 @@ test('la portada envía directamente los filtros en catalán sin traducir el tex
   const ir = spyOn(location, 'assign').mockImplementation(() => {})
   const riesgo = $<HTMLSelectElement>('#risk')
   const sector = $<HTMLSelectElement>('#sector')
+  const dato = $<HTMLSelectElement>('#dato')
   const repetir = $<HTMLInputElement>('#repite')
   const buscar = $<HTMLInputElement>('#buscar')
   try {
     buscar.value = '  DNI i telèfon '
     riesgo.value = 'muy-alto'
     sector.value = 'administracion'
+    dato.value = 'cuenta-bancaria'
     repetir.checked = true
     $<HTMLFormElement>('#buscador').requestSubmit()
     expect(ir).toHaveBeenCalledWith(
-      '/ca/bretxes/risc-molt-alt/sector-administracio/reiterades/?q=DNI%20i%20tel%C3%A8fon',
+      '/ca/bretxes/risc-molt-alt/sector-administracio/dada-compte-bancari/reiterades/?q=DNI%20i%20tel%C3%A8fon',
     )
   } finally {
-    buscar.value = riesgo.value = sector.value = ''
+    buscar.value = riesgo.value = sector.value = dato.value = ''
     repetir.checked = false
     ir.mockRestore()
   }

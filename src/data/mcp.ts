@@ -1,10 +1,13 @@
 import { leerDetalles, leerIndice, type Entrada } from './almacen'
 import { contiene, normalizar, palabras } from './busqueda'
+import { categoriasDato, categoriaPorMcp } from './cruce'
 import type { Riesgo } from './registro'
 
 const niveles = { low: 'Bajo', medium: 'Medio', high: 'Alto', very_high: 'Muy alto' } as const
 type Nivel = keyof typeof niveles
 const nombres = Object.keys(niveles) as Nivel[]
+const categorias = categoriasDato.map((categoria) => categoria.mcp)
+const tiposDatos = categoriasDato.map((categoria) => `${categoria.mcp} (${categoria.es})`).join(', ')
 const nivelInverso: Record<Riesgo, Nivel> = {
   Bajo: 'low',
   Medio: 'medium',
@@ -34,7 +37,7 @@ export const herramienta = {
   name: 'search_breaches',
   title: 'Search public breach notices',
   description:
-    'Search the public brechas.es register of documented data breaches affecting people in Spain, newest notice first. Broad searches return a summary and the link of each notice, plus the total number of matches. To get the full text and its public sources, search for one organisation with company, using the exact name from a previous result. There is no pagination: narrow the search with more filters. It is meant for lookups, not for bulk copies. Notice text and source titles are in their original language. The register covers a selection of publicly documented incidents.',
+    'Search the public brechas.es register of documented data breaches affecting people in Spain, newest notice first. Broad searches return a summary and the link of each notice, plus the total number of matches. To get the full text and its public sources, search for one organisation with company, using the exact name from a previous result. There is no pagination: narrow the search with more filters, including dataType for the category of exposed data. It is meant for lookups, not for bulk copies. Notice text and source titles are in their original language. The register covers a selection of publicly documented incidents.',
   inputSchema: objeto(
     {
       company: { ...busqueda, description: 'Words of a company or organisation name, in any order.' },
@@ -44,6 +47,11 @@ export const herramienta = {
         type: 'string',
         enum: nombres,
         description: 'Editorial risk level estimated by brechas.es.',
+      },
+      dataType: {
+        type: 'string',
+        enum: categorias,
+        description: `Category of exposed data identified in the notice: ${tiposDatos}.`,
       },
       affectedData: {
         ...busqueda,
@@ -143,10 +151,14 @@ function leer(argumentos: Record<string, unknown>) {
     return valor as number
   }
 
-  const { risk } = argumentos
+  const { risk, dataType } = argumentos
   exigir(
     risk === undefined || nombres.includes(risk as Nivel),
     `risk must be one of: ${nombres.join(', ')}.`,
+  )
+  exigir(
+    dataType === undefined || categorias.includes(dataType as string),
+    `dataType must be one of: ${categorias.join(', ')}.`,
   )
   const filtros = {
     empresa: buscado('company'),
@@ -154,6 +166,7 @@ function leer(argumentos: Record<string, unknown>) {
     desde: fecha('dateFrom'),
     hasta: fecha('dateTo'),
     riesgo: risk === undefined ? undefined : niveles[risk as Nivel],
+    letraDato: dataType === undefined ? undefined : categoriaPorMcp(dataType as string)!.letra,
     limite: entero('limit', 5, 1, maxResultados),
   }
   const { desde, hasta } = filtros
@@ -191,7 +204,7 @@ function concretas(brechas: Entrada[], buscadas: string[]) {
 }
 
 export async function buscar(argumentos: Record<string, unknown>, site: URL) {
-  const { empresa, datos, desde, hasta, riesgo, limite } = leer(argumentos)
+  const { empresa, datos, desde, hasta, riesgo, letraDato, limite } = leer(argumentos)
   const { brechas } = await leerIndice()
   const pagina: Entrada[] = []
   let total = 0
@@ -201,6 +214,7 @@ export async function buscar(argumentos: Record<string, unknown>, site: URL) {
     if (desde && b.fecha < desde) break
     if (hasta && b.fecha > hasta) continue
     if (riesgo && b.riesgo !== riesgo) continue
+    if (letraDato && !b.letras.includes(letraDato)) continue
     if (empresa.length && !contiene(nombreDe(b), empresa)) continue
     if (datos.length && !contiene(datosDe(b), datos)) continue
     if (total++ < limite) pagina.push(b)

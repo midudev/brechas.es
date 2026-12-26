@@ -1,4 +1,5 @@
 import { completarBrecha, leerDetalles, leerIndice, type Entrada, type Indice } from './almacen'
+import { categoriasDato, categoriaPorClave, claveDeCategoria } from './cruce'
 import { elegirIdioma, sectorLocal, nivel } from './idioma'
 import { contiene, normalizar, palabras } from './busqueda'
 import { filasBrechas, filasEmpresas } from './filas'
@@ -56,7 +57,7 @@ export async function sectores() {
   return (await leerIndice()).sectores()
 }
 
-/** Los enlaces a las listas de cada año, riesgo y sector, con lo que hay en ellas. Sin las vacías. */
+/** Los enlaces a las listas de cada año, riesgo, sector y dato, con lo que hay en ellas. Sin las vacías. */
 const gruposPorIndice = new WeakMap<Indice, Map<Vista, ReturnType<typeof agrupar>>>()
 
 export async function facetas(vista: Vista, ca = false) {
@@ -86,6 +87,13 @@ function agrupar(idx: Indice, vista: Vista, ca: boolean) {
       .sectores()
       .map((s) => enlace(sectorLocal(s, ca), { sector: claveSector(s) }, idx.porSector().get(s)))
       .sort((a, b) => a.texto.localeCompare(b.texto, ca ? 'ca' : 'es')),
+    [t('Datos expuestos', 'Dades exposades')]: categoriasDato.map((categoria) =>
+      enlace(
+        ca ? categoria.ca : categoria.es,
+        { dato: claveDeCategoria(categoria) },
+        idx.brechas.filter((b) => b.letras.includes(categoria.letra)),
+      ),
+    ),
     Historial: [
       enlace(
         t('Con más de una brecha', 'Amb més d’una bretxa'),
@@ -116,21 +124,24 @@ function textoDe(b: Entrada) {
 }
 
 export async function filtrar(
-  { anio, riesgo, sector: clave, reiteradas, q, orden }: Filtros,
+  { anio, riesgo, sector: clave, dato, reiteradas, q, orden }: Filtros,
   ca = false,
 ): Promise<Entrada[]> {
   const idx = await leerIndice(ca)
   const buscadas = palabras(q)
   const sector = clave && idx.sectores().find((s) => claveSector(s) === clave)
+  const letra = dato && categoriaPorClave(dato)?.letra
   if (clave && !sector) return []
+  if (dato && !letra) return []
   const origen = anio ? (idx.porAnio().get(anio) ?? []) : idx.brechas
-  if (!riesgo && !sector && !reiteradas && !buscadas.length) return ordenar(origen, orden)
+  if (!riesgo && !sector && !letra && !reiteradas && !buscadas.length) return ordenar(origen, orden)
 
   const repetidas = reiteradas ? idx.reiteradas() : undefined
   const resultado = origen.filter(
     (b) =>
       (!riesgo || b.riesgo === riesgo) &&
       (!sector || idx.entidades.get(b.empresa)!.sector === sector) &&
+      (!letra || b.letras.includes(letra)) &&
       (!repetidas || repetidas.has(b.empresa)) &&
       (!buscadas.length || contiene(textoDe(b), buscadas)),
   )
@@ -152,7 +163,8 @@ export async function listado(vista: Vista, filtros: Filtros, ca = false) {
   if (!recuento[vista]) {
     const todas = await empresas(ca)
     const sinFiltros =
-      filtros.q && (filtros.anio || filtros.riesgo || filtros.sector || filtros.reiteradas)
+      filtros.q &&
+      (filtros.anio || filtros.riesgo || filtros.sector || filtros.dato || filtros.reiteradas)
         ? (await filtrar({ q: filtros.q }, ca)).length
         : brechas.length
     resultados = sinResultados(vista, filtros, todas, sinFiltros, recuento, ca)

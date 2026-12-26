@@ -4,7 +4,7 @@ import { accessSync } from 'node:fs'
 import { comprobarTraducciones, traducirRegistro } from './traducciones.mjs'
 import { leerRegistro } from './registro.mjs'
 import { ultimasAltas } from '../src/data/altas.ts'
-import { cruzables } from '../src/data/cruce.ts'
+import { categoriasDato, claveDeCategoria, cruzables } from '../src/data/cruce.ts'
 import { detallar } from '../src/data/detalle.ts'
 import { enlaceWeb } from '../src/data/enlace-web.ts'
 import { claveSector, contar as contarEntidades, esInstitucion, ruta } from '../src/data/filtros.ts'
@@ -35,6 +35,7 @@ const registro = leerRegistro()
 console.log(comprobarTraducciones(registro) + ' textos del registro con traducción al catalán')
 const { brechas, empresas, historial, fuentes, origenes, sanciones, certificaciones } = registro
 const anios = [...new Set(brechas.map((b) => b.fecha.slice(0, 4)))]
+const letrasDe = new Map(brechas.map((b) => [slug(b), detallar(b.datos, leerDatos(b.expuestos))]))
 
 for (const { id, sector, publica, participacion_publica } of empresas) {
   // Va sin escapar en las direcciones y en los atributos del buscador.
@@ -82,7 +83,7 @@ assert.equal(detallar('Sin confirmar. El atacante dice tener nombres.', []), '')
 // Datos expuestos, plazos y origen de cada brecha.
 const porOrigen = new Set(origenes.map((o) => o.id))
 for (const b of brechas) {
-  const letras = detallar(b.datos, leerDatos(b.expuestos))
+  const letras = letrasDe.get(slug(b))
   for (const letra of letras)
     assert(
       cruzables.some((c) => c.letra === letra),
@@ -208,6 +209,12 @@ if (host) {
       { sector },
       casos,
     ]),
+    ...categoriasDato
+      .map((categoria) => [
+        { dato: claveDeCategoria(categoria) },
+        brechas.filter((b) => letrasDe.get(slug(b)).includes(categoria.letra)),
+      ])
+      .filter(([, casos]) => casos.length),
     [{ reiteradas: true }, brechas.filter((b) => historial.get(b.empresa).length > 1)],
   ]
   const listas = new Map([
@@ -571,6 +578,11 @@ if (host) {
     ['/brechas/riesgo-alto/2026/?q=dni', combinada],
     ['/empresas/?anio=&riesgo=&reiteradas=1&q=', ruta('empresas', { reiteradas: true })],
     ['/brechas/?anio=&riesgo=&sector=salud&q=', ruta('brechas', { sector: 'salud' })],
+    [
+      '/brechas/?anio=&riesgo=&sector=&dato=cuenta-bancaria&q=',
+      ruta('brechas', { dato: 'cuenta-bancaria' }),
+    ],
+    ['/ca/bretxes/?dato=cuenta-bancaria', enCa(ruta('brechas', { dato: 'cuenta-bancaria' }))],
   ]) {
     const res = await pedir(origen)
     assert.equal(res.status, 301, origen)
@@ -599,6 +611,7 @@ if (host) {
   }
   for (const path of [
     '/brechas/sector-nada/',
+    '/brechas/dato-nada/',
     '/brechas/nada/',
     '/brecha/nada-2026-01-01/',
     '/empresa/nada/',
@@ -624,6 +637,10 @@ if (host) {
   assert.deepEqual(
     tools.map((tool) => tool.name),
     ['search_breaches'],
+  )
+  assert.deepEqual(
+    tools[0].inputSchema.properties.dataType.enum,
+    categoriasDato.map((categoria) => categoria.mcp),
   )
   const [ultima] = brechas
   const { structuredContent: ficha } = await buscar({
@@ -654,6 +671,19 @@ if (host) {
   )
   assert(conTilde.structuredContent.notices.length > 0)
   assert.deepEqual(conTilde, sinTilde)
+  const categoriaMcp = categoriasDato.find((categoria) =>
+    brechas.some((b) => letrasDe.get(slug(b)).includes(categoria.letra)),
+  )
+  const casosDato = brechas.filter((b) => letrasDe.get(slug(b)).includes(categoriaMcp.letra))
+  const { structuredContent: porDato } = await buscar({
+    dataType: categoriaMcp.mcp,
+    limit: 10,
+  })
+  assert.deepEqual(
+    porDato.notices.map((b) => b.url),
+    casosDato.slice(0, 10).map((b) => `${site}/brecha/${slug(b)}/`),
+  )
+  assert.equal(porDato.total, casosDato.length)
   for (const argumentos of [
     { dateFrom: '2026-02-30' },
     { dateFrom: '2026-05-01', dateTo: '2026-04-01' },
@@ -661,6 +691,7 @@ if (host) {
     { limit: 11 },
     { offset: 3 },
     { riesgo: 'Alto' },
+    { dataType: 'salud' },
   ])
     assert((await buscar(argumentos)).isError, JSON.stringify(argumentos))
   // Las versiones anteriores del protocolo empiezan con initialize.

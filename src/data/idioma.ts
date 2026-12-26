@@ -1,3 +1,4 @@
+import { categoriasDato, claveDeCategoria } from './cruce.ts'
 import type { Riesgo } from './registro.ts'
 
 // Las claves y los identificadores del registro son estables. Solo se traducen los
@@ -70,13 +71,17 @@ export const claveSector = (sector: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
 
-const filtrosCa = [
+const filtrosCa: string[][] = [
   ['reiteradas', 'reiterades'],
   ...Object.entries(riesgosCa).map(([es, ca]) => [
     'riesgo-' + claveSector(es),
     'risc-' + claveSector(ca),
   ]),
   ...Array.from(sectoresCa, ([es, ca]) => ['sector-' + claveSector(es), 'sector-' + claveSector(ca)]),
+  ...categoriasDato.map((categoria) => [
+    'dato-' + claveDeCategoria(categoria),
+    'dada-' + claveDeCategoria(categoria, true),
+  ]),
 ]
 
 const diccionario = (invertir: boolean) => {

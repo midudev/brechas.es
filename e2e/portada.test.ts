@@ -9,8 +9,10 @@ test('el buscador abre el listado con los filtros en la URL canónica', () => {
   $<HTMLInputElement>('#buscar').value = '  Iberdrola '
   $<HTMLSelectElement>('#year').value = anio
   $<HTMLSelectElement>('#risk').value = 'alto'
+  $<HTMLSelectElement>('#dato').value = 'tarjeta'
   $<HTMLFormElement>('#buscador').requestSubmit()
-  expect(ir).toHaveBeenCalledWith(`/brechas/${anio}/riesgo-alto/?q=Iberdrola`)
+  expect(ir).toHaveBeenCalledWith(`/brechas/${anio}/riesgo-alto/dato-tarjeta/?q=Iberdrola`)
+  $<HTMLSelectElement>('#dato').value = ''
   ir.mockRestore()
 })
 

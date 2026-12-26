@@ -8,6 +8,8 @@ import { ejecutarCf, lanzarCf } from './cf.mjs'
 import { config } from './config.mjs'
 import { comprobarTraducciones } from './traducciones.mjs'
 import { leerRegistro } from './registro.mjs'
+import { detallar } from '../src/data/detalle.ts'
+import { leerDatos } from '../src/data/guias.ts'
 
 const remoto = process.argv.includes('--remoto')
 const muestra = !existsSync('migrations')
@@ -60,6 +62,7 @@ if (remoto && estado === 0 && config.namespace) {
       traducciones.get(b.resumen),
       traducciones.get(b.titulo),
       traducciones.get(b.datos),
+      detallar(b.datos, leerDatos(b.expuestos)),
     ]),
   }
   const detalle = {
@@ -76,7 +79,7 @@ if (remoto && estado === 0 && config.namespace) {
         stdio: 'inherit',
       })
     }
-    subir('datos-i2:' + version, JSON.stringify(indice))
+    subir('datos-i3:' + version, JSON.stringify(indice))
     subir('datos-d:' + version, JSON.stringify(detalle))
     ejecutarCf(
       ['kv', 'keys', 'put', 'datos-version', '--namespace-id', config.namespace, '--body', version],

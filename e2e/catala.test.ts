@@ -2,7 +2,8 @@ import { beforeAll, expect, test } from 'bun:test'
 import { enCa, sinIdioma } from '../src/data/idioma'
 import { fecha, avisoDel } from '../src/data/registro'
 import { aEntitat, de } from '../src/data/textos'
-import { ruta } from '../src/data/filtros'
+import { categoriasDato, claveDeCategoria } from '../src/data/cruce'
+import { leer, ruta } from '../src/data/filtros'
 import { $, abrir, delServidor, escribir, hasta } from './navegador'
 
 const cambioIdioma = () => {
@@ -19,10 +20,22 @@ test('cambiar de idioma respeta filtros, identificadores, consulta y ancla', () 
     anio: '2026',
     riesgo: 'Muy alto',
     sector: 'salud',
+    dato: 'cuenta-bancaria',
     reiteradas: true,
     q: 'a & b',
   })
-  expect(enCa(es)).toBe('/ca/bretxes/2026/risc-molt-alt/sector-salut/reiterades/?q=a+%26+b')
+  expect(enCa(es)).toBe(
+    '/ca/bretxes/2026/risc-molt-alt/sector-salut/dada-compte-bancari/reiterades/?q=a+%26+b',
+  )
+  expect(sinIdioma('/ca/bretxes/dada-compte-bancari/')).toBe('/brechas/dato-cuenta-bancaria/')
+  for (const categoria of categoriasDato) {
+    const clave = claveDeCategoria(categoria)
+    const es = ruta('brechas', { dato: clave })
+    const ca = enCa(es)
+    expect(ca).toBe('/ca/bretxes/dada-' + claveDeCategoria(categoria, true) + '/')
+    expect(sinIdioma(ca)).toBe(es)
+    expect(leer(sinIdioma(ca).replace(/^\/brechas\//, ''), new URLSearchParams())?.dato).toBe(clave)
+  }
   for (const original of [
     es,
     '/',
@@ -72,6 +85,13 @@ test('filtrar en el navegador da las mismas fichas en catalán que en el servido
   expect(cambioIdioma()).toBe('/brechas/riesgo-alto/')
   expect(enlaces(document)).toEqual(enlaces(await delServidor(location.pathname)))
   expect($('#resultados').textContent).not.toContain('Riesgo')
+  const dato = $<HTMLSelectElement>('#dato')
+  expect($('#dato option[value="dni-o-pasaporte"]').textContent).toContain('DNI o passaport')
+  dato.value = 'dni-o-pasaporte'
+  dato.dispatchEvent(new Event('change', { bubbles: true }))
+  await hasta(() => location.pathname === '/ca/bretxes/risc-alt/dada-dni-o-passaport/')
+  expect(cambioIdioma()).toBe('/brechas/riesgo-alto/dato-dni-o-pasaporte/')
+  expect(enlaces(document)).toEqual(enlaces(await delServidor(location.pathname)))
 })
 
 test('el formulario sin JS, las respuestas parciales y el 404 respetan el idioma', async () => {

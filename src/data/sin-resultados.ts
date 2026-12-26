@@ -6,14 +6,14 @@ import { esc } from './html.ts'
 /** Respuesta de la página, la petición parcial y el buscador del navegador. */
 export function sinResultados(
   vista: Vista,
-  { q, anio, riesgo, sector, reiteradas }: Filtros,
+  { q, anio, riesgo, sector, dato, reiteradas }: Filtros,
   empresas: { id: string; nombre: string }[],
   sinFiltros: number,
   recuento: Recuento,
   ca = false,
 ) {
   const t = elegirIdioma(ca)
-  const filtrada = !!(anio || riesgo || sector || reiteradas)
+  const filtrada = !!(anio || riesgo || sector || dato || reiteradas)
   const detalle = q
     ? t('con', 'amb') + ` «${esc(q)}»` + (filtrada ? t(' y estos filtros', ' i aquests filtres') : '')
     : t('con estos filtros', 'amb aquests filtres')
@@ -22,7 +22,7 @@ export function sinResultados(
   // Una entidad puede estar en la otra lista.
   if (recuento.brechas) {
     const otra = vista === 'empresas' ? 'instituciones' : 'empresas'
-    const destino = esc(ruta(otra, { q, anio, riesgo, sector, reiteradas }, ca))
+    const destino = esc(ruta(otra, { q, anio, riesgo, sector, dato, reiteradas }, ca))
     return (
       `<div id="empty"><p class="titular">${inicio} ${sustantivo(vista, ca, true)} ${detalle}</p>` +
       `<p class="sugerencia">${t('Sí hay', 'Sí que hi ha')} <a href="${destino}">${cuantas(recuento[otra], otra, ca)}</a></p>` +
