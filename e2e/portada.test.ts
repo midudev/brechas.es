@@ -92,3 +92,9 @@ test('el pie enlaza a fugadedados.pt junto a la bandera de Portugal', () => {
   expect(enlace.textContent).toContain('fugadedados.pt')
   expect(enlace.closest('li')?.querySelector('svg.bandera path')).toBeTruthy()
 })
+
+test('el pie enlaza a BrechasRD junto a la bandera de República Dominicana', () => {
+  const enlace = $('footer .hermanos a[href="https://brechasrd.com/"]')
+  expect(enlace.textContent).toContain('BrechasRD')
+  expect(enlace.closest('li')?.querySelector('svg.bandera path')).toBeTruthy()
+})
