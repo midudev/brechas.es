@@ -3,17 +3,19 @@ import { guias } from '../src/data/guias-textos'
 
 const policiaOnline = 'denuncias.policia.es/OVD'
 const guardiaCivilOnline = 'guardiacivil.sede.gob.es'
+const ertzaintzaOnline = 'euskadi.eus/denuncia_policial/web01-tramite/es/'
 const texto = (dato: string) => JSON.stringify(guias[dato as keyof typeof guias])
 
-// La Policía solo admite por internet los cargos hechos con los datos de una tarjeta, no los recibos.
-test('solo la guía de tarjeta enlaza a la denuncia online de la Policía', () => {
+test('la Policía Nacional admite denuncia online en IBAN, tarjeta y contacto', () => {
   const conEnlace = Object.keys(guias).filter((dato) => texto(dato).includes(policiaOnline))
-  expect(conEnlace).toEqual(['tarjeta'])
+  expect(conEnlace).toEqual(['iban', 'tarjeta', 'contacto'])
 })
 
-test('las guías de IBAN y tarjeta ofrecen la denuncia online de la Guardia Civil', () => {
-  expect(texto('iban')).toContain(guardiaCivilOnline)
-  expect(texto('tarjeta')).toContain(guardiaCivilOnline)
+test('la Guardia Civil y la Ertzaintza admiten denuncia online en IBAN, tarjeta y contacto', () => {
+  for (const dato of ['iban', 'tarjeta', 'contacto']) {
+    expect(texto(dato)).toContain(guardiaCivilOnline)
+    expect(texto(dato)).toContain(ertzaintzaOnline)
+  }
 })
 
 test('las guías de DNI y salud mandan a denunciar en persona', () => {
