@@ -105,6 +105,12 @@ test('el pie enlaza a Brecce junto a la bandera de Italia', () => {
   expect(enlace.closest('li')?.querySelector('svg.bandera path')).toBeTruthy()
 })
 
+test('el pie enlaza a Brechas Chile junto a la bandera de Chile', () => {
+  const enlace = $('footer .hermanos a[href="https://brechascl.com/"]')
+  expect(enlace.textContent).toContain('Brechas Chile')
+  expect(enlace.closest('li')?.querySelector('svg.bandera path')).toBeTruthy()
+})
+
 test('el pie enlaza a Datenrisse junto a la bandera de Alemania', () => {
   const enlace = $('footer .hermanos a[href="https://datenrisse.de/"]')
   expect(enlace.textContent).toContain('Datenrisse')
