@@ -1,6 +1,9 @@
 import type { Dato } from './guias'
 import type { Guia } from './guias-textos'
 
+const enPersona =
+  'en una comissaria dels Mossos d’Esquadra, de l’Ertzaintza o de la Policia Nacional, o en una caserna de la Guàrdia Civil'
+
 export const guiasCa: Record<Dato, Guia> = {
   dni: {
     titulo: 'Què faig si s’ha filtrat el meu DNI, NIE o passaport',
@@ -37,7 +40,7 @@ export const guiasCa: Record<Dato, Guia> = {
       pasos: [
         [
           'Denuncia-ho',
-          'Ves a una comissaria o puesto de la Guàrdia Civil, de la Polícia Nacional, de l’Ertzaintza o dels Mossos d’Esquadra. La suplantació d’identitat no es pot denunciar per internet. Porta l’avís de la bretxa i tot el que demostri que no vas ser tu.',
+          `Denuncia la suplantació d’identitat en persona. Pots fer-ho ${enPersona}. Porta l’avís de la bretxa i tot el que demostri que no vas ser tu.`,
         ],
         [
           'Escriu a l’empresa que et reclama el deute',
@@ -116,7 +119,7 @@ export const guiasCa: Record<Dato, Guia> = {
         ],
         [
           'Denuncia-ho',
-          'Si no saps com es van fer els càrrecs, pots denunciar-ho per internet amb l’extracte del banc. A la [Policia Nacional](https://denuncias.policia.es/OVD/), si no signes la denúncia amb certificat o Cl@ve, tens 72 hores per signar-la a comissaria. A la [Guàrdia Civil](https://guardiacivil.sede.gob.es/procedimiento/portada?idProc=132687) entra amb certificat digital, DNI electrònic o Cl@ve; a l’[Ertzaintza](https://www.euskadi.eus/denuncia_policial/web01-tramite/es/) només amb certificat digital o DNI electrònic. Si no, ves a una comissaria o puesto. Guarda’n una còpia.',
+          `Si no saps com es van fer els càrrecs, pots denunciar-los per internet a la [Guàrdia Civil](https://guardiacivil.sede.gob.es/procedimiento/portada?idProc=132687) amb l’extracte del banc. Entra-hi amb certificat digital, DNI electrònic o Cl@ve. També pots presentar la denúncia ${enPersona}. Guarda’n una còpia.`,
         ],
       ],
     },
@@ -181,7 +184,7 @@ export const guiasCa: Record<Dato, Guia> = {
         ],
         [
           'Denuncia-ho',
-          'Si no saps com es van fer els càrrecs, pots denunciar-ho per internet amb l’extracte del banc. A la [Policia Nacional](https://denuncias.policia.es/OVD/), si no signes la denúncia amb certificat o Cl@ve, tens 72 hores per signar-la a comissaria. A la [Guàrdia Civil](https://guardiacivil.sede.gob.es/procedimiento/portada?idProc=132687) entra amb certificat digital, DNI electrònic o Cl@ve; a l’[Ertzaintza](https://www.euskadi.eus/denuncia_policial/web01-tramite/es/) només amb certificat digital o DNI electrònic. El banc et pot demanar una còpia.',
+          `Si no saps qui va fer els càrrecs ni com, prepara l’extracte del banc. Pots denunciar-ho per internet. A la [Policia Nacional](https://denuncias.policia.es/OVD/), si no signes la denúncia en línia, tens 72 hores per fer-ho a comissaria. A la [Guàrdia Civil](https://guardiacivil.sede.gob.es/procedimiento/portada?idProc=132687) pots entrar-hi amb certificat digital, DNI electrònic o Cl@ve. Si va passar a Euskadi, també pots denunciar-ho a l’[Ertzaintza](https://www.euskadi.eus/denuncia_policial/web01-tramite/es/) amb un certificat electrònic vàlid, com el DNIe o BakQ. El banc et pot demanar una còpia de la denúncia.`,
         ],
         [
           'Reclama si el banc s’hi nega',
@@ -313,7 +316,7 @@ export const guiasCa: Record<Dato, Guia> = {
         ],
         [
           'Desa les proves',
-          'Fes captures del missatge, del número i del web. Si has perdut diners, denuncia-ho a una comissaria o puesto de la Guàrdia Civil, de la Polícia Nacional, de l’Ertzaintza o dels Mossos d’Esquadra. Si t’han fet un càrrec sense que hagis pagat, també pots denunciar-ho per internet a la [Policia Nacional](https://denuncias.policia.es/OVD/), a la [Guàrdia Civil](https://guardiacivil.sede.gob.es/procedimiento/portada?idProc=132687) o a l’[Ertzaintza](https://www.euskadi.eus/denuncia_policial/web01-tramite/es/).',
+          `Fes captures del missatge, del número i del web. Si has perdut diners, presenta la denúncia ${enPersona}. Si t’han fet un càrrec que no has autoritzat, també pots denunciar-lo per internet a la [Guàrdia Civil](https://guardiacivil.sede.gob.es/procedimiento/portada?idProc=132687).`,
         ],
         [
           'Demana ajuda',
@@ -348,7 +351,7 @@ export const guiasCa: Record<Dato, Guia> = {
       ],
       [
         'No paguis si t’amenacen',
-        'Pagar no garanteix que esborrin res. Desa el missatge, no responguis i denuncia-ho a una comissaria o puesto de la Guàrdia Civil, de la Polícia Nacional, de l’Ertzaintza o dels Mossos d’Esquadra. Les amenaces no es poden denunciar per internet.',
+        `Pagar no garanteix que esborrin res. Desa el missatge i no responguis. Denuncia les amenaces en persona. Pots fer-ho ${enPersona}.`,
       ],
       [
         'Comprova les cites, els cobraments i els resultats',

@@ -16,7 +16,7 @@ export interface Guia {
 }
 
 /** Última vez que se contrastaron las guías con sus fuentes. */
-export const revisionGuias = '2026-12-21'
+export const revisionGuias = '2027-01-01'
 
 const ley = 'https://www.boe.es/buscar/act.php?id=BOE-A-2018-16036'
 const reclamarBanco =
@@ -24,6 +24,8 @@ const reclamarBanco =
 const denunciar = 'https://denuncias.policia.es/OVD/'
 const denunciarGuardiaCivil = 'https://guardiacivil.sede.gob.es/procedimiento/portada?idProc=132687'
 const denunciarErtzaintza = 'https://www.euskadi.eus/denuncia_policial/web01-tramite/es/'
+const enPersona =
+  'en una comisaría de la Policía Nacional, de la Ertzaintza o de los Mossos d’Esquadra, o en un puesto de la Guardia Civil'
 
 export const guias: Record<Dato, Guia> = {
   dni: {
@@ -61,7 +63,7 @@ export const guias: Record<Dato, Guia> = {
       pasos: [
         [
           'Denuncia',
-          'Ve a una comisaría o puesto de la Guardia Civil, de la Policía Nacional, de la Ertzaintza o de los Mossos d’Esquadra: la suplantación de identidad no se puede denunciar por internet. Lleva el aviso de la brecha y todo lo que demuestre que no fuiste tú.',
+          `Denuncia la suplantación de identidad en persona. Puedes hacerlo ${enPersona}. Lleva el aviso de la brecha y todo lo que demuestre que no fuiste tú.`,
         ],
         [
           'Escribe a la empresa que te reclama',
@@ -140,7 +142,7 @@ export const guias: Record<Dato, Guia> = {
         ],
         [
           'Denuncia',
-          `Si no sabes cómo se hicieron los cargos, puedes hacerlo por internet con el extracto del banco. En la [Policía Nacional](${denunciar}), si no la firmas con certificado o Cl@ve, tienes 72 horas para firmarla en comisaría. En la [Guardia Civil](${denunciarGuardiaCivil}) entra con certificado digital, DNI electrónico o Cl@ve; en la [Ertzaintza](${denunciarErtzaintza}) solo con certificado digital o DNI electrónico. Si no, ve a una comisaría o puesto. Guarda una copia.`,
+          `Si no sabes cómo se hicieron los cargos, puedes denunciarlos por internet en la [Guardia Civil](${denunciarGuardiaCivil}) con el extracto del banco. Entra con certificado digital, DNI electrónico o Cl@ve. También puedes denunciar ${enPersona}. Guarda una copia.`,
         ],
       ],
     },
@@ -199,7 +201,7 @@ export const guias: Record<Dato, Guia> = {
         ],
         [
           'Denuncia',
-          `Si no sabes cómo se hicieron los cargos, puedes hacerlo por internet con el extracto del banco. En la [Policía Nacional](${denunciar}), si no la firmas con certificado o Cl@ve, tienes 72 horas para firmarla en comisaría. En la [Guardia Civil](${denunciarGuardiaCivil}) o en la [Ertzaintza](${denunciarErtzaintza}) hay que entrar con certificado digital o DNI electrónico. El banco puede pedirte una copia.`,
+          `Si no sabes quién hizo los cargos ni cómo, prepara el extracto del banco. Puedes denunciar por internet. En la [Policía Nacional](${denunciar}), si no firmas en línea, tienes 72 horas para hacerlo en comisaría. En la [Guardia Civil](${denunciarGuardiaCivil}) puedes entrar con certificado digital, DNI electrónico o Cl@ve. Si ocurrió en Euskadi, también puedes denunciar en la [Ertzaintza](${denunciarErtzaintza}) con un certificado electrónico válido, como el DNIe o BakQ. El banco puede pedirte una copia de la denuncia.`,
         ],
         [
           'Reclama si el banco se niega',
@@ -325,7 +327,7 @@ export const guias: Record<Dato, Guia> = {
         ],
         [
           'Guarda las pruebas',
-          `Haz capturas del mensaje, del número y de la web. Si has perdido dinero, denuncia en una comisaría o puesto de la Guardia Civil, de la Policía Nacional, de la Ertzaintza o de los Mossos d’Esquadra. Si te cobraron sin que tú pagaras, también puedes hacerlo por internet en la [Policía Nacional](${denunciar}), en la [Guardia Civil](${denunciarGuardiaCivil}) o en la [Ertzaintza](${denunciarErtzaintza}).`,
+          `Haz capturas del mensaje, del número y de la web. Si has perdido dinero, denuncia ${enPersona}. Si te hicieron un cargo que no autorizaste, también puedes denunciarlo por internet en la [Guardia Civil](${denunciarGuardiaCivil}).`,
         ],
         [
           'Pide ayuda',
@@ -360,7 +362,7 @@ export const guias: Record<Dato, Guia> = {
       ],
       [
         'No pagues si te amenazan',
-        'Pagar no garantiza que borren nada. Guarda el mensaje, no contestes y denuncia en una comisaría o puesto de la Guardia Civil, de la Policía Nacional, de la Ertzaintza o de los Mossos d’Esquadra: las amenazas no se pueden denunciar por internet.',
+        `Pagar no garantiza que borren nada. Guarda el mensaje y no contestes. Denuncia las amenazas en persona. Puedes hacerlo ${enPersona}.`,
       ],
       [
         'Comprueba las citas, los cobros y los resultados',
