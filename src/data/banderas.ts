@@ -30,6 +30,12 @@ export const banderas: Record<string, Trazo[]> = {
   Austria: filas('#c8102e', '#fff', '#c8102e'),
   Bélgica: columnas('#000', '#fd2', '#e34'),
   Bulgaria: filas('#fff', '#096', '#d21'),
+  Chile: [
+    ['#fff', 'M5 0h13v7H5z'],
+    ['#0039a6', 'M0 0h6v7H0z'],
+    ['#fff', 'M3 1L3.4 2.4L4.9 2.4L3.7 3.2L4.2 4.6L3 3.8L1.8 4.6L2.3 3.2L1.1 2.4L2.6 2.4z'],
+    ['#d52b1e', 'M0 6h18v6H0z'],
+  ],
   Chipre: [
     ['#fff', fondo],
     ['#d57800', 'M4 6l2-.4.8-1.1 1.7.5 2.2-.4L14 2.5l-2.4 2.6.2 1-2.3 1.1L7 8l-2-.4z'],
