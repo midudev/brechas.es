@@ -124,6 +124,11 @@ test('el pie enlaza a Brechas Perú junto a la bandera de Perú', () => {
   expect(enlace.textContent).toContain('Brechas Perú')
   expect(enlace.closest('li')?.querySelector('svg.bandera path')).toBeTruthy()
 })
+test('el pie enlaza a Brechas Bolivia junto a la bandera de Bolivia', () => {
+  const enlace = $('footer .hermanos a[href="https://brechasbo.com/"]')
+  expect(enlace.textContent).toContain('Brechas Bolivia')
+  expect(enlace.closest('li')?.querySelector('svg.bandera path')).toBeTruthy()
+})
 
 test('el cajón móvil aísla el foco y aplica los filtros de portada al confirmar', () => {
   const { happyDOM } = window as unknown as Window
