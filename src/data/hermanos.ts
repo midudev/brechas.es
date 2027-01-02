@@ -15,7 +15,7 @@ export const hermanos: [pais: string, nombre: string, url: string][] = [
   ['República Dominicana', 'BrechasRD', 'https://brechasrd.com/'],
   ['Italia', 'Brecce', 'https://brecce.org/'],
   ['Austria', 'Datenlecks Österreich', 'https://datenlecks.at/'],
-  ['Chile', 'Brechas Chile', 'https://brechascl.com/'],
+  ['Chile', 'Brechas Chile', 'https://brechas.cl/'],
   ['Alemania', 'Datenrisse', 'https://datenrisse.de/'],
   ['Bolivia', 'Brechas Bolivia', 'https://brechasbo.com/'],
   ['Perú', 'Brechas Perú', 'https://www.brechas.lat/'],
